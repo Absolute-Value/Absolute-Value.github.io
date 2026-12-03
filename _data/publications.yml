@@ -1,0 +1,72 @@
+# 出版物の一覧（トップページの「出版物 | Publication」に表示）
+# 新しい論文はここに追加するだけで OK。sort の新しい順に並ぶ
+#
+# type    : journal（論文誌） / international（国際学会） / domestic（国内学会）
+# lang    : ja なら著者を「，」、en なら「, 」でつなぐ
+# authors : 自分には me: true を付ける（下線＋太字で表示）
+# sort    : 並び順用の日付（YYYY-MM-DD または YYYY-MM）
+# date    : 表示用の日付
+# pdf     : サイト内の PDF ページ（任意）
+
+- type: journal
+  lang: ja
+  title: "軽量マルチモーダルモデルの学習効率化と下流タスクへの適用"
+  authors:
+    - name: 梁瀬和哉
+    - name: 軸屋敬介
+      me: true
+    - name: 表英輝
+    - name: 土田裕登
+    - name: 加藤邦人
+  venue: 精密工学会誌
+  id: "2025 年 91 巻 1 号，p. 81-88"
+  sort: "2025-01"
+  date: "2025"
+  url: https://www.jstage.jst.go.jp/article/jjspe/91/1/91_81/_article/-char/ja
+
+- type: domestic
+  lang: ja
+  title: "大規模Vision&Languageマルチタスクモデルの学習効率化とHuman-Object Interactionへの適用"
+  authors:
+    - name: 軸屋敬介
+      me: true
+    - name: 梁瀬和哉
+    - name: 表英輝
+    - name: 土田裕登
+    - name: 加藤邦人
+  venue: 動的画像処理実利用化ワークショップ DIA 2024
+  id: "OS3-2 (IS3-2)"
+  sort: "2024-03-05"
+  date: "2024.3.5"
+  url: https://www.tc-iaip.org/dia/2024/program.html#os3
+  pdf: /master
+
+- type: international
+  lang: en
+  title: "Constructing Lightweight Large Vision-Language Model: A Target Approach to Downstream Tasks"
+  authors:
+    - name: Kazuya Yanase
+    - name: Keisuke Jikuya
+      me: true
+    - name: Hideaki Omote
+    - name: Hiroto Tsuchida
+    - name: Kunihito Kato
+  venue: IW-FCV 2024
+  id: "OS6-1"
+  sort: "2024-02-20"
+  date: "2024.2.20"
+  url: https://sites.google.com/view/iw-fcv2024/conference
+
+- type: domestic
+  lang: ja
+  title: "複雑背景下での対象領域を考慮した異常検知"
+  authors:
+    - name: 軸屋敬介
+      me: true
+    - name: 加藤邦人
+  venue: 第28回画像センシングシンポジウム SSII 2022
+  id: "IS2-19"
+  sort: "2022-06-09"
+  date: "2022.6.9"
+  url: https://confit.atlas.jp/guide/event/ssii2022/subject/IS2-19/tables?cryptoId=
+  pdf: /bachelor
