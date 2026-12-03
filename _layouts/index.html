@@ -126,7 +126,7 @@ layout: header
     <h1>Recent Notes</h1>
     <div class="myposts">
       {% assign count = 0 %}
-      {% assign pages = site.pages | sort: "update" | reverse %}
+      {% assign pages = site.notes | sort: "update" | reverse %}
       {% for note in pages %}
         {% if note.category == 'Note' %}
           {% if count < 3 %}
@@ -140,7 +140,8 @@ layout: header
                   <p>{{ note.excerpt }}</p>
                   <p>
                     <span class="fa fa-calendar"></span> 
-                    {% if note.update == note.date %}
+                    {% assign d = note.date | date: "%Y%m%d" %}{% assign u = note.update | date: "%Y%m%d" %}
+                    {% if u == d %}
                       {{ note.date | date: "%b %-d, %Y" }}
                     {% else %}
                       {{ note.update | date: "%b %-d, %Y" }}
@@ -168,7 +169,7 @@ layout: header
     <h1>Recent Blogs</h1>
     <div class="myposts">
       {% assign count = 0 %}
-      {% assign pages = site.pages | sort: "update" | reverse %}
+      {% assign pages = site.blogs | sort: "update" | reverse %}
       {% for note in pages %}
         {% if note.category == 'Blog' %}
           {% if count < 3 %}
@@ -182,7 +183,8 @@ layout: header
                   <p>{{ note.excerpt }}</p>
                   <p>
                     <span class="fa fa-calendar"></span> 
-                    {% if note.update == note.date %}
+                    {% assign d = note.date | date: "%Y%m%d" %}{% assign u = note.update | date: "%Y%m%d" %}
+                    {% if u == d %}
                       {{ note.date | date: "%b %-d, %Y" }}
                     {% else %}
                       {{ note.update | date: "%b %-d, %Y" }}
