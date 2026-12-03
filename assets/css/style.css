@@ -2,11 +2,27 @@
   box-sizing: border-box;
 }
 
-.light-theme {
+:root {
+  --accent: #42b983;
+  --radius: 12px;
+  --content-x: 6%;
   --theme: #fff;
   --primary: #333;
   --entry: whitesmoke;
-  --header: rgba(34, 49, 52, 0.9);
+  --header: rgba(34, 49, 52, 0.75);
+  --border: rgba(0, 0, 0, 0.08);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-hover: 0 4px 8px rgba(0, 0, 0, 0.08), 0 12px 28px rgba(0, 0, 0, 0.12);
+}
+
+.light-theme {
+  --border: rgba(0, 0, 0, 0.08);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-hover: 0 4px 8px rgba(0, 0, 0, 0.08), 0 12px 28px rgba(0, 0, 0, 0.12);
+  --theme: #fff;
+  --primary: #333;
+  --entry: whitesmoke;
+  --header: rgba(34, 49, 52, 0.75);
   --scrollbar-bg: #f1f1f1;
   --scrollbar-thumb: #c1c1c1;
   --scrollbar-thumb-hover: #a8a8a8;
@@ -16,7 +32,10 @@
   --theme: rgb(29, 30, 32);
   --primary: rgb(218, 218, 219);
   --entry: rgb(46, 46, 51);
-  --header: rgba(29, 36, 37, 0.9);
+  --header: rgba(29, 36, 37, 0.75);
+  --border: rgba(255, 255, 255, 0.08);
+  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-hover: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 12px 28px rgba(0, 0, 0, 0.45);
   --scrollbar-bg: rgb(29, 30, 32);
   --scrollbar-thumb: rgb(80, 80, 85);
   --scrollbar-thumb-hover: rgb(100, 100, 105);
@@ -50,7 +69,9 @@
 
 body {
   margin: 0;
-  font-family: "Hiragino Kaku Gothic ProN";
+  font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -80,7 +101,10 @@ header {
   height: 65px;
   width: 100%;
   background-color: var(--header);
-  position :fixed;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+  position: fixed;
   top: 0;
   z-index: 10;
 }
@@ -89,19 +113,22 @@ header {
   padding: 8px 24px;
   color: white;
   display: inline-block;
-  border-radius: 4px;
+  border-radius: 999px;
   text-align: center;
+  transition: color .2s ease, background-color .2s ease, transform .2s ease, box-shadow .2s ease;
 }
 
 .back_btn {
   margin: 10px;
   color: var(--primary);
   background-color: var(--entry);
+  box-shadow: var(--shadow);
 }
 
 .back_btn:hover {
-  color: #42b983;
-  font-size: medium;
+  color: white;
+  background-color: var(--accent);
+  transform: translateY(-2px);
 }
 
 .btn-wrapper {
