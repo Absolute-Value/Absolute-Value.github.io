@@ -61,6 +61,21 @@
   padding: 8px 0 16px;
 }
 
+/* drag_scroll.js でドラッグして横スクロール */
+.drag-scroll {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.drag-scroll.dragging {
+  cursor: grabbing;
+}
+
+.drag-scroll.dragging .repo {
+  pointer-events: none;
+}
+
 #repoList {
   display: inline-flex;
   gap: 16px;

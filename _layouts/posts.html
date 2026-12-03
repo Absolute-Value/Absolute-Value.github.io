@@ -33,16 +33,45 @@ layout: default
       {% endfor %}
     </div>
     {% if paginator.total_pages > 1 %}
-    <div class="btn-wrapper">
+    {% comment %}
+      ページ番号：最初・最後・現在のページの前後2ページを表示し、間は「…」で省略する
+      例）1 … 4 5 [6] 7 8 … 9
+    {% endcomment %}
+    {% assign cur = paginator.page %}
+    {% assign total = paginator.total_pages %}
+    {% assign first_url = 'posts/' | relative_url %}
+    <nav class="pagination" aria-label="ページ送り">
       {% if paginator.previous_page %}
-      <a href="{{ 'posts' | relative_url }}" class="btn back_btn previous"><<<</a>
-      <a href="{{ paginator.previous_page_path | prepend: site.baseurl | replace: '//', '/' }}" class="btn back_btn previous"><</a>
+        <a href="{{ paginator.previous_page_path | prepend: site.baseurl | replace: '//', '/' }}" class="page-btn page-arrow" aria-label="前のページ"><i class="fa fa-angle-left"></i></a>
+      {% else %}
+        <span class="page-btn page-arrow disabled" aria-hidden="true"><i class="fa fa-angle-left"></i></span>
       {% endif %}
+
+      {% assign gap_shown = false %}
+      {% for n in (1..total) %}
+        {% assign diff = n | minus: cur | abs %}
+        {% if n == 1 or n == total or diff <= 2 %}
+          {% if n == cur %}
+            <span class="page-btn current" aria-current="page">{{ n }}</span>
+          {% elsif n == 1 %}
+            <a href="{{ first_url }}" class="page-btn">{{ n }}</a>
+          {% else %}
+            <a href="{{ first_url }}{{ n }}/" class="page-btn">{{ n }}</a>
+          {% endif %}
+          {% assign gap_shown = false %}
+        {% elsif gap_shown == false %}
+          <span class="page-ellipsis">…</span>
+          {% assign gap_shown = true %}
+        {% endif %}
+      {% endfor %}
+
       {% if paginator.next_page %}
-      <a href="{{ paginator.next_page_path | prepend: site.baseurl | replace: '//', '/' }}" class="btn back_btn next">></a>
-      <a href="{{ 'posts' | relative_url }}/{{paginator.total_pages}}/" class="btn back_btn previous">>>></a>
+        <a href="{{ paginator.next_page_path | prepend: site.baseurl | replace: '//', '/' }}" class="page-btn page-arrow" aria-label="次のページ"><i class="fa fa-angle-right"></i></a>
+      {% else %}
+        <span class="page-btn page-arrow disabled" aria-hidden="true"><i class="fa fa-angle-right"></i></span>
       {% endif %}
+    </nav>
+    <p class="page-info">{{ cur }} / {{ total }} ページ</p>
     {% endif %}
-    </div>
   </body>
 </html>
