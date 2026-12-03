@@ -168,3 +168,200 @@
 .badge:hover img {
   transform: scale(1.08);
 }
+
+/* ---- 自己紹介：経歴と研究室 ---- */
+.profile-grid {
+  margin: 0 var(--content-x);
+}
+
+.profile-grid h2 {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+@media all and (min-width: 1000px) {
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 40px;
+  }
+}
+
+/* 経歴のタイムライン */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 20px;
+  border-left: 2px solid var(--table-border);
+}
+
+.timeline-item {
+  position: relative;
+  margin: 0 0 20px;
+}
+
+.timeline-item:last-child {
+  margin-bottom: 0;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -27px;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--theme);
+}
+
+.timeline-period {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.03em;
+}
+
+.timeline-title {
+  display: block;
+  font-weight: 700;
+}
+
+.timeline-sub {
+  display: block;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  opacity: 0.7;
+}
+
+/* 研究室カード */
+.lab-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background-color: var(--entry);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform .25s ease, box-shadow .25s ease, color .2s ease;
+}
+
+.lab-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+.lab-card .fa-flask {
+  font-size: 28px;
+  margin: 0;
+  color: var(--accent);
+}
+
+.lab-name {
+  display: block;
+  font-weight: 700;
+}
+
+.lab-address {
+  display: block;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+/* ---- 出版物 ---- */
+.pubs {
+  margin: 0 var(--content-x);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pub {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 20px;
+  background-color: var(--entry);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.pub-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.pub-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.pub-chip {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: white;
+}
+
+.pub-journal       { background-color: var(--accent); }
+.pub-international { background-color: #4980ff; }
+.pub-domestic      { background-color: #e0913a; }
+
+.pub-date {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.pub-title {
+  display: block;
+  font-weight: 700;
+  line-height: 1.5;
+  transition: color .2s ease;
+}
+
+.pub-title:hover {
+  color: var(--accent);
+}
+
+.pubs .pub-authors,
+.pubs .pub-venue {
+  margin: 4px 0 0;
+}
+
+.pub-authors {
+  font-size: 0.9rem;
+}
+
+.pub-venue {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.pub-pdf {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--primary);
+  background-color: var(--theme);
+  transition: color .2s ease, background-color .2s ease;
+}
+
+.pub-pdf .fa-file-pdf {
+  margin: 0;
+  font-size: 18px;
+}
+
+.pub-pdf:hover {
+  color: white;
+  background-color: #e5534b;
+}
