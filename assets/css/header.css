@@ -1,50 +1,111 @@
+header .container {
+  height: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
 
-  .header-left {
-    float: left;
-    margin-left: -5px;
-  }
-  
+.header-left {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
 .header-logo {
-    max-width: max-content;
-    float: left;
+  display: flex;
+  align-items: center;
 }
 
 .header-name {
-    line-height: 65px;
-    padding: 0 5px;
-    color: white;
-    display: block;
-    float: right;
-    transition: all 0.5s;
-    font-size: x-large;
+  padding: 0 8px;
+  color: white;
+  font-size: x-large;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.header-name:hover {
+  color: white;
 }
 
 .header-right {
-float: right;
-margin-right: -25px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
 }
 
 .header-right a {
-line-height: 65px;
-padding: 0 25px;
-color: white;
-display: block;
-float: left;
-transition: all 0.5s;
+  position: relative;
+  padding: 6px 14px;
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .2s ease;
 }
 
-.header-right a:hover{
-color:aquamarine
+.header-right a::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transition: transform .25s ease;
+}
+
+.header-right a:hover {
+  color: white;
+}
+
+.header-right a:hover::after {
+  transform: scaleX(1);
+}
+
+/* ダークモード切り替えボタンには下線を付けない */
+.header-right #sun_moon::after {
+  display: none;
+}
+
+.header-right #sun_moon:hover {
+  color: #ffd866;
 }
 
 .logo {
-width:60px;
-height: 54px;
-margin-top: 6px;
+  width: 60px;
+  height: 54px;
 }
 
 @media all and (max-width: 720px) {
-.header-name {
+  .header-name {
     display: none;
-}
+  }
+
+  .logo {
+    width: 48px;
+    height: 43px;
+  }
+
+  .header-right {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .header-right::-webkit-scrollbar {
+    display: none;
+  }
+
+  .header-right a {
+    padding: 6px 10px;
+  }
+
+  .header-right a::after {
+    left: 10px;
+    right: 10px;
+  }
 }
