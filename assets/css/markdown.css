@@ -102,7 +102,7 @@ th {
 }
 
 tr:nth-of-type(even) {
-  background-color: #f3f3f3;
+  background-color: var(--entry);
 }
 
 .dark-theme tr:nth-of-type(even) {
