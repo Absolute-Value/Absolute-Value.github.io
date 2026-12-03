@@ -1,0 +1,43 @@
+{% comment %}
+  ページ送り（jekyll-paginate-v2 の paginator を使う）
+  使い方: {% include pagination.html base='posts/' %}
+  最初・最後・現在のページの前後2ページを表示し、間は「…」で省略する
+  例）‹ 1 … 4 5 [6] 7 8 9 ›
+{% endcomment %}
+{% if paginator.total_pages > 1 %}
+{% assign cur = paginator.page %}
+{% assign total = paginator.total_pages %}
+{% assign first_url = include.base | relative_url %}
+<nav class="pagination" aria-label="ページ送り">
+  {% if paginator.previous_page %}
+    <a href="{{ paginator.previous_page_path | prepend: site.baseurl | replace: '//', '/' }}" class="page-btn page-arrow" aria-label="前のページ"><i class="fa fa-angle-left"></i></a>
+  {% else %}
+    <span class="page-btn page-arrow disabled" aria-hidden="true"><i class="fa fa-angle-left"></i></span>
+  {% endif %}
+
+  {% assign gap_shown = false %}
+  {% for n in (1..total) %}
+    {% assign diff = n | minus: cur | abs %}
+    {% if n == 1 or n == total or diff <= 2 %}
+      {% if n == cur %}
+        <span class="page-btn current" aria-current="page">{{ n }}</span>
+      {% elsif n == 1 %}
+        <a href="{{ first_url }}" class="page-btn">{{ n }}</a>
+      {% else %}
+        <a href="{{ first_url }}{{ n }}/" class="page-btn">{{ n }}</a>
+      {% endif %}
+      {% assign gap_shown = false %}
+    {% elsif gap_shown == false %}
+      <span class="page-ellipsis">…</span>
+      {% assign gap_shown = true %}
+    {% endif %}
+  {% endfor %}
+
+  {% if paginator.next_page %}
+    <a href="{{ paginator.next_page_path | prepend: site.baseurl | replace: '//', '/' }}" class="page-btn page-arrow" aria-label="次のページ"><i class="fa fa-angle-right"></i></a>
+  {% else %}
+    <span class="page-btn page-arrow disabled" aria-hidden="true"><i class="fa fa-angle-right"></i></span>
+  {% endif %}
+</nav>
+<p class="page-info">{{ cur }} / {{ total }} ページ</p>
+{% endif %}

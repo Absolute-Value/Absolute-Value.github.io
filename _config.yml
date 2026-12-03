@@ -5,6 +5,14 @@ exclude: [README.md]
 keep_files: [README.md, .git]
 excerpt_separator: <!--more-->
 highlighter: rouge
+# Note / Blog の記事はコレクションで管理（URL は従来どおり /notes/xxx.html, /blogs/xxx.html）
+collections:
+  notes:
+    output: true
+    permalink: /:collection/:name:output_ext
+  blogs:
+    output: true
+    permalink: /:collection/:name:output_ext
 gems:
   - jekyll-paginate-v2
   - jekyll-toc
