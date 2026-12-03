@@ -198,8 +198,8 @@ header {
 }
 
 .share-btn-wrapper {
-  margin-left: 6%;
-  margin-right: 6%;
+  margin-left: var(--content-x);
+  margin-right: var(--content-x);
 }
 
 .share-btn {

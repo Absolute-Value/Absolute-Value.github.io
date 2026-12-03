@@ -1,22 +1,27 @@
+/* 左右の余白は --content-x（style.css）で全体をそろえる */
 h1, h2, h3, h4, p, .hero, table, .highlight, .gist {
-  margin-left: 5%;
-  margin-right: 5%;
-  padding-left: 1%;
-  padding-right: 1%;
+  margin-left: var(--content-x);
+  margin-right: var(--content-x);
+  padding-left: 0;
+  padding-right: 0;
 }
 
-body > ul, body > ol {
-  margin-left: 5%;
-  margin-right: 5%;
-  padding-left: 2%;
-  padding-right: 2%;
+/* トップレベルの見出しにアクセントの短い下線 */
+body > h1::after {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 3px;
+  margin-top: 6px;
+  border-radius: 2px;
+  background-color: var(--accent);
 }
 
 ul, ol {
-  margin-left: 5%;
-  margin-right: 5%;
-  padding-left: 1%;
-  padding-right: 1%;
+  margin-left: var(--content-x);
+  margin-right: var(--content-x);
+  padding-left: 1.5em;
+  padding-right: 0;
 }
 
 li {
@@ -24,7 +29,7 @@ li {
 }
 
 details {
-  margin: 1em 5% 0 5%;
+  margin: 1em var(--content-x) 0;
   border: 1px solid #aaa;
   border-radius: 4px;
   padding: 0.5em 0.5em 0;
@@ -132,8 +137,8 @@ table {
 
 .table-of-contents-h1 {
   background-color: var(--entry);
-  margin: 15px 5% 0 5%;
-  padding: 5px 1% 0 1%;
+  margin: 15px var(--content-x) 0;
+  padding: 5px 16px 0;
 }
 
 .toc-entry ul {
@@ -143,8 +148,8 @@ table {
 
 .section-nav {
   background-color: var(--entry);
-  margin: 0 5% 15px 5%;
-  padding: 0 1% 15px 1%;
+  margin: 0 var(--content-x) 15px;
+  padding: 0 16px 15px calc(16px + 1.5em);
   /* border: 3px solid #e8e8e8; */
   border-radius: 3px;
 }
