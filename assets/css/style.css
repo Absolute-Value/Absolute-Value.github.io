@@ -144,8 +144,22 @@ header {
 }
 
 .hero {
-  margin-top: 75px;
-  max-height: 400px;
+  display: block;
+  margin-top: 89px;
+  width: calc(100% - 2 * var(--content-x));
+  max-width: none;
+  height: 360px;
+  max-height: none;
+  object-fit: cover;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+@media all and (max-width: 720px) {
+  .hero {
+    margin-top: 77px;
+    height: 200px;
+  }
 }
 
 .icon {
@@ -202,21 +216,42 @@ header {
   margin-right: var(--content-x);
 }
 
+.share-btn-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
 .share-btn {
-  background-color: gray;
-  color: white;
-  display: inline-block;
-  padding-left: 6px;
-  padding-top: 8px;
-  width: 50px;
-  height: 50px;
-  border-radius: 25px;
-  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--primary);
+  background-color: var(--entry);
+  box-shadow: var(--shadow);
+  transition: color .2s ease, background-color .2s ease, transform .2s ease;
+}
+
+.share-btn span,
+.share-btn .fa-2x {
+  font-size: 20px;
+  margin: 0;
 }
 
 .share-btn:hover {
-  background-color: rgba(34,49,52,0.9);
+  color: white;
+  background-color: var(--accent);
+  transform: translateY(-2px);
 }
+
+.share-btn.share-twitter:hover  { background-color: #000; }
+.share-btn.share-facebook:hover { background-color: #1877f2; }
+.share-btn.share-linkedin:hover { background-color: #0a66c2; }
 
 .master:hover {
   color: #325E35;

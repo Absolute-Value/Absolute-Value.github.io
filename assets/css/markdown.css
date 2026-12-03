@@ -30,9 +30,14 @@ li {
 
 details {
   margin: 1em var(--content-x) 0;
-  border: 1px solid #aaa;
-  border-radius: 4px;
+  border: 1px solid var(--table-border);
+  border-radius: var(--radius);
+  background-color: var(--entry);
   padding: 0.5em 0.5em 0;
+}
+
+summary {
+  cursor: pointer;
 }
 
 summary {
@@ -46,7 +51,7 @@ details[open] {
 }
 
 details[open] summary {
-  border-bottom: 1px solid #aaa;
+  border-bottom: 1px solid var(--table-border);
   margin-bottom: 0.5em;
 }
 
@@ -86,15 +91,50 @@ img {
   max-width: 90%;
 }
 
-th,td {
-  border: solid 1px;  /* 枠線指定 */
-  padding: 10px;      /* 余白指定 */
-  border-color: rgb(104, 95, 95);
+/* ---- 表（コードの行番号用の表は除く） ---- */
+:root, .light-theme {
+  --table-border: rgba(0, 0, 0, 0.12);
+}
+
+.dark-theme {
+  --table-border: rgba(255, 255, 255, 0.12);
+}
+
+table {
+  border-collapse: collapse;
+}
+
+table:not(.rouge-table):not(.highlight) {
+  display: block;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--content-x));
+  overflow-x: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--table-border);
+  border-radius: var(--radius);
+  background-color: var(--theme);
+}
+
+th, td {
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--table-border);
+  border-right: 1px solid var(--table-border);
+}
+
+th:last-child, td:last-child {
+  border-right: 0;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 th {
-  background-color:darkcyan;
+  background-color: darkcyan;
   color: white;
+  text-align: left;
 }
 
 .dark-theme th {
@@ -106,11 +146,21 @@ tr:nth-of-type(even) {
 }
 
 .dark-theme tr:nth-of-type(even) {
-  background-color: #333333;
+  background-color: rgba(255, 255, 255, 0.04);
 }
 
-table {
-  border-collapse: collapse; /* セルの線を重ねる */
+/* ---- インラインコードとコードブロック ---- */
+:not(pre) > code {
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+  font-size: 0.9em;
+  background-color: var(--entry);
+  border: 1px solid var(--table-border);
+}
+
+div.highlight {
+  border-radius: var(--radius);
+  overflow: hidden;
 }
 
 .highlight table {
@@ -135,10 +185,19 @@ table {
   padding: 0;
 }
 
-.table-of-contents-h1 {
+/* ---- 目次（見出しとリストを1枚のカードに） ---- */
+#table-of-contents {
+  margin: 16px var(--content-x);
+  padding: 16px 20px;
   background-color: var(--entry);
-  margin: 15px var(--content-x) 0;
-  padding: 5px 16px 0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.table-of-contents-h1 {
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 1.2rem;
 }
 
 .toc-entry ul {
@@ -147,15 +206,16 @@ table {
 }
 
 .section-nav {
-  background-color: var(--entry);
-  margin: 0 var(--content-x) 15px;
-  padding: 0 16px 15px calc(16px + 1.5em);
-  /* border: 3px solid #e8e8e8; */
-  border-radius: 3px;
+  margin: 0;
+  padding: 0 0 0 1.5em;
 }
 
-.section-nav li{
-  padding: 5px 0;
+.section-nav li {
+  padding: 3px 0;
+}
+
+.section-nav a:hover {
+  color: var(--accent);
 }
 
 .gist .pl-smi, .gist .pl-s1 { color: #c9d1d9!important }
