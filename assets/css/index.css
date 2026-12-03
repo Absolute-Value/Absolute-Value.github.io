@@ -227,6 +227,11 @@
 .timeline-title {
   display: block;
   font-weight: 700;
+  transition: color .2s ease;
+}
+
+.timeline-title:hover {
+  color: var(--accent);
 }
 
 .timeline-sub {
@@ -245,12 +250,22 @@
   background-color: var(--entry);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  transition: transform .25s ease, box-shadow .25s ease, color .2s ease;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+/* ホバー時は文字全体の色を変えず、研究室名だけアクセント色にする */
+.lab-card,
+.lab-card:hover {
+  color: var(--primary);
 }
 
 .lab-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-hover);
+}
+
+.lab-card:hover .lab-name {
+  color: var(--accent);
 }
 
 .lab-card .fa-flask {
@@ -262,6 +277,7 @@
 .lab-name {
   display: block;
   font-weight: 700;
+  transition: color .2s ease;
 }
 
 .lab-address {
@@ -279,6 +295,7 @@
 }
 
 .pub {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 16px;
@@ -286,6 +303,20 @@
   background-color: var(--entry);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.pub:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* タイトルのリンクを枠全体に広げ、カードのどこを押しても開くようにする */
+.pub-title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
 }
 
 .pub-main {
@@ -325,7 +356,7 @@
   transition: color .2s ease;
 }
 
-.pub-title:hover {
+.pub:hover .pub-title {
   color: var(--accent);
 }
 
@@ -344,6 +375,8 @@
 }
 
 .pub-pdf {
+  position: relative;
+  z-index: 1;  /* 枠全体のリンクより手前に出して、PDF ボタンだけ別に押せるようにする */
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
