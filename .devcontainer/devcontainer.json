@@ -1,0 +1,13 @@
+{
+  // GitHub Codespaces 用の設定
+  // Codespace を開くと Jekyll が自動で起動し、プレビューが別タブで開く
+  "name": "Portfolio (Jekyll)",
+  "image": "mcr.microsoft.com/devcontainers/jekyll:2-bookworm",
+  "forwardPorts": [4000, 35729],
+  "portsAttributes": {
+    "4000": { "label": "Jekyll プレビュー", "onAutoForward": "openBrowser" },
+    "35729": { "label": "livereload", "onAutoForward": "silent" }
+  },
+  "postCreateCommand": "bundle install",
+  "postAttachCommand": "bundle exec jekyll serve --livereload --host 0.0.0.0 --force_polling"
+}
