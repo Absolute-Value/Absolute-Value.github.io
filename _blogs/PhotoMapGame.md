@@ -3,7 +3,7 @@ title: ここはどこ？写真で地点当てゲーム
 date: "2026-12-05 00:00:00"
 update: "2026-12-05 00:00:00"
 category: "Blog"
-hero: /assets/images/note.jpg
+hero: /blogs/images/photomap/hero.svg
 tags: ["JavaScript"]
 layout: blog
 excerpt: '<span style="color: #42b983;">[遊べます！] </span>写真を見て、地図で場所を当てるゲーム'
