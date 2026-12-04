@@ -23,7 +23,8 @@ const map=L.map('leafmap',{
   touchZoom:true, doubleClickZoom:true
 }).setView([25,10],2);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-  maxZoom:18,attribution:'&copy; OpenStreetMap contributors'
+  maxZoom:18,attribution:'&copy; OpenStreetMap contributors',
+  referrerPolicy:'strict-origin-when-cross-origin'
 }).addTo(map);
 
 const orangeIcon=L.divIcon({html:'<div style="width:16px;height:16px;background:#e0662f;border:3px solid #fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>',className:'',iconSize:[16,16],iconAnchor:[8,8]});
