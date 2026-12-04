@@ -9,10 +9,10 @@ highlighter: rouge
 collections:
   notes:
     output: true
-    permalink: /:collection/:name:output_ext
+    permalink: /:collection/:path:output_ext
   blogs:
     output: true
-    permalink: /:collection/:name:output_ext
+    permalink: /:collection/:path:output_ext
 gems:
   - jekyll-paginate-v2
   - jekyll-toc
