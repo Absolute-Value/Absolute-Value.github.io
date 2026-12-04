@@ -3,7 +3,7 @@ title: "Efficient GAN-based anomaly detection"
 date: 2021-08-17
 identifier: EfficientGAN
 category: "Anomaly Detection"
-hero: https://d3i71xaburhd42.cloudfront.net/b3acb6f183b5f4b651f53c0eec5cb5c805224ac1/3-Figure1-1.png
+hero: /assets/images/posts/EfficientGAN/bigan.png
 link: https://arxiv.org/abs/1802.06222
 tags: ["Anomaly Detection", "Unsupervised Learning", "GAN"]
 conference: ICDM
