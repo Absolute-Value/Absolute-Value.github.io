@@ -4,6 +4,7 @@ favicon: assets/images/favicon.ico
 exclude: [README.md]
 keep_files: [README.md, .git]
 excerpt_separator: <!--more-->
+timezone: Asia/Tokyo
 highlighter: rouge
 # Note / Blog の記事はコレクションで管理（URL は従来どおり /notes/xxx.html, /blogs/xxx.html）
 collections:
