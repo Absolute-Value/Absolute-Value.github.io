@@ -62,9 +62,8 @@
   icon: fa-brands fa-ubuntu
   color: "#e34c26"
   details:
-    - DeepLearningの計算用ノードのOSです．無料なのに色々できて便利です．
     - >-
-      最近は<a href="https://github.com/Absolute-Value/gpu-setup-20.04" class="other" target="_blank"><b>セットアップ</b></a>や修理をしています．
+      研究室ではDeepLearningの計算用ノードのOSとして利用しており，多数のマシンの<a href="https://github.com/Absolute-Value/gpu-setup-20.04" class="other" target="_blank"><b>セットアップ</b></a>を担当しました．
 
 - name: Docker
   icon: fa-brands fa-docker
