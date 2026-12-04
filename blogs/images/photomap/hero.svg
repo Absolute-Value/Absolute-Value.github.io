@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480">
+  <!-- 地図の背景 -->
+  <rect width="1200" height="480" fill="#eef3f2"/>
+  <g fill="#cfe3d3">
+    <path d="M0 0H250C270 60 220 130 140 140S30 190 0 170Z"/>
+    <path d="M880 480C860 400 930 350 1010 360S1130 300 1200 320V480Z"/>
+    <path d="M520 0H760C750 50 690 80 630 70S540 50 520 0Z"/>
+  </g>
+  <path d="M-20 390C170 340 260 450 450 400S690 250 860 220S1080 90 1220 80" fill="none" stroke="#b5d6e6" stroke-width="34"/>
+  <g fill="none" stroke="#fff" stroke-width="12">
+    <path d="M0 250L330 215L560 300L900 330L1200 230"/>
+    <path d="M190 0L330 215L300 480"/>
+    <path d="M700 0L560 300L640 480"/>
+    <path d="M1010 0L900 330L960 480"/>
+  </g>
+  <g fill="none" stroke="#dbe5e3" stroke-width="3">
+    <path d="M0 80L1200 140M0 440L1200 390M90 0L130 480M450 0L430 480M820 0L790 480M1110 0L1130 480"/>
+  </g>
+  <!-- 推測ピンと正解ピンを結ぶ破線 -->
+  <path d="M330 285Q600 70 870 245" fill="none" stroke="#1d2b33" stroke-width="5" stroke-dasharray="14 12"/>
+  <!-- 写真カード -->
+  <g transform="translate(600 245) rotate(-4)">
+    <rect x="-150" y="-112" width="316" height="246" rx="12" fill="#1d2b33" opacity=".15"/>
+    <rect x="-158" y="-123" width="316" height="246" rx="12" fill="#fff" stroke="#1d2b33" stroke-width="5"/>
+    <rect x="-140" y="-105" width="280" height="190" rx="4" fill="#bfe0ee"/>
+    <circle cx="85" cy="-62" r="24" fill="#d9a83c"/>
+    <path d="M-140 85L-60 -25L5 55L50 5L140 85Z" fill="#2e7d52"/>
+    <path d="M-60 -25L-80 3L-62 -4L-50 6L-38 2Z" fill="#fff"/>
+    <circle r="48" cy="-10" fill="#1d2b33" opacity=".85"/>
+    <text x="0" y="13" font-family="sans-serif" font-size="66" font-weight="bold" fill="#fff" text-anchor="middle">?</text>
+    <path d="M-120 104H40" stroke="#c4cfcd" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <!-- ピン（先端が原点） -->
+  <defs>
+    <path id="pin" d="M0 0C-12 -34 -48 -54 -48 -92a48 48 0 1 1 96 0C48 -54 12 -34 0 0Z" stroke="#fff" stroke-width="6"/>
+  </defs>
+  <g transform="translate(330 290)">
+    <ellipse rx="30" ry="8" fill="#1d2b33" opacity=".2"/>
+    <use href="#pin" fill="#e0662f"/>
+    <circle cy="-92" r="18" fill="#fff"/>
+  </g>
+  <g transform="translate(870 250)">
+    <ellipse rx="30" ry="8" fill="#1d2b33" opacity=".2"/>
+    <use href="#pin" fill="#2e7d52"/>
+    <path d="M-20 -92L-6 -78L21 -106" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
