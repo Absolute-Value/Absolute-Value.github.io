@@ -1,0 +1,88 @@
+# トップページの「スキル」。上から順に表示される
+# name: 表示名 / icon: Font Awesome のクラス / color: アイコンの色
+# details: モーダルに出る説明（1項目が箇条書き1つ。リンクや画像は HTML で書く）
+
+- name: Python
+  icon: fa-brands fa-python
+  color: "#3572A5"
+  details:
+    - >-
+      最も使用している言語です．<a href="https://github.com/Absolute-Value/Automate-the-boring-stuff-with-python" class="bachelor" target="_blank"><b>繰り返しの作業の自動化</b></a>や<a href="https://github.com/Absolute-Value/python-GUI" class="other" target="_blank"><b>GUIソフトの制作</b></a>，<a href="https://github.com/Absolute-Value/Cloth-Anomaly-Detection-pytorch" class="labo" target="_blank"><b>Deep Learning</b></a>で使用しています．
+
+- name: Pytorch
+  icon: fa-solid fa-fire
+  color: "#e34c26"
+  details:
+    - >-
+      <a href="https://github.com/Absolute-Value/Cloth-Anomaly-Detection-pytorch" class="labo" target="_blank"><b>Deep Learning</b></a>で使用しているライブラリです．Tensorflowと比べて柔軟な実装が可能で最新手法の公開が早いです．Tensorflowもある程度使用できます．
+
+- name: Java
+  icon: fa-brands fa-java
+  color: "#b07219"
+  details:
+    - >-
+      <a href="https://github.com/Absolute-Value/ShootingGame" class="other" target="_blank"><b>シューティングゲーム</b></a>や<a href="https://github.com/Absolute-Value/PinBall" class="other" target="_blank"><b>ピンボール</b></a>を作成しました．
+    - '<img src="/assets/images/FiShooting.png" width="400"/>'
+    - >-
+      Androidアプリの<a href="https://github.com/gu-info/ToDoCalendar" class="other" target="_blank"><b>TODOリスト付きカレンダー</b></a>も作成しました．
+
+- name: Unity
+  icon: fa-brands fa-unity
+  color: "#222c37"
+  details:
+    - VRで蕎麦運びをするゲームとデバイスを作りました．
+    - >-
+      <iframe width="560" height="315" src="https://www.youtube.com/embed/w-wvB5HKACc?si=pbnVa_2gbt5WdpUl" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+- name: HTML
+  icon: fa-brands fa-html5
+  color: "#e34c26"
+  details:
+    - 本ページはjekyllを用いて，既存のテーマに頼らずhtmlとCSSから作成しました．
+    - >-
+      ページの評判が良く，後輩も使うようになりました！採用実績は<a href="https://ia-gu.github.io/index" class="labo" target="_blank"><b>コチラ</b></a>
+
+- name: CSS
+  icon: fa-brands fa-css3-alt
+  color: "#563d7c"
+  details:
+    - 本ページはjekyllを用いて，既存のテーマに頼らずhtmlとCSSから作成しました．
+    - >-
+      ページの評判が良く，後輩も使うようになりました！採用実績は<a href="https://ia-gu.github.io/index" class="labo" target="_blank"><b>コチラ</b></a>
+
+- name: JavaScript
+  icon: fa-brands fa-js
+  color: "#f1e05a"
+  details:
+    - 本ページにおけるダークモードの実装や下にあるGitHubのリポジトリの取得をしています．
+    - >-
+      未完成ですが、<a href="/blogs/ShootingGame2.html" class="other" target="_blank"><b>シューティングゲーム</b></a>や<a href="/blogs/BaseBallGame.html" class="other" target="_blank"><b>野球ゲーム</b></a>を作成したりもしました．
+
+- name: PHP
+  icon: fa-brands fa-php
+  color: "#777bb4"
+  details:
+    - XREAサーバー上で，レシート管理システムを構築して運用しています．
+    - データベースにはPostgreSQLを使用しています．
+
+- name: Ubuntu
+  icon: fa-brands fa-ubuntu
+  color: "#e34c26"
+  details:
+    - >-
+      研究室ではDeepLearningの計算用ノードのOSとして利用しており，多数のマシンの<a href="https://github.com/Absolute-Value/gpu-setup-20.04" class="other" target="_blank"><b>セットアップ</b></a>を担当しました．
+
+- name: Docker
+  icon: fa-brands fa-docker
+  color: "#339af0"
+  details:
+    - 研究室では，DeepLearningの計算用ノードの個別の環境構築に使用していました．
+    - >-
+      最近は自作の<a href="https://github.com/Absolute-Value/HomeApps" class="other" target="_blank"><b>ウェブアプリ</b></a>を，アプリごとにコンテナを分けて動かしています．
+
+- name: GitHub
+  icon: fa-brands fa-github
+  color: gray
+  details:
+    - 本ページはGitHub Pagesを使用しています．
+    - コード管理に使用しており，最近はブランチやプルリクエスト，マージを使えるようになりました．
