@@ -58,6 +58,13 @@
     - >-
       未完成ですが、<a href="/blogs/ShootingGame2.html" class="other" target="_blank"><b>シューティングゲーム</b></a>や<a href="/blogs/BaseBallGame.html" class="other" target="_blank"><b>野球ゲーム</b></a>を作成したりもしました．
 
+- name: PHP
+  icon: fa-brands fa-php
+  color: "#777bb4"
+  details:
+    - XREAサーバー上で，レシート管理システムを構築して運用しています．
+    - データベースにはPostgreSQLを使用しています．
+
 - name: Ubuntu
   icon: fa-brands fa-ubuntu
   color: "#e34c26"
