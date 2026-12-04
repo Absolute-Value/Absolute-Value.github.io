@@ -69,9 +69,9 @@
   icon: fa-brands fa-docker
   color: "#339af0"
   details:
-    - DeepLearningの計算用ノードの個別の環境構築に使用しています．
-    - これまでよくわからず使っていましたが，最近はお友達になりました．
-    - Dockerfileやdocker-compose.ymlを一から書きましたが，セキュリティの都合上，リポジトリは非公開です．
+    - 研究室では，DeepLearningの計算用ノードの個別の環境構築に使用していました．
+    - >-
+      最近は自作の<a href="https://github.com/Absolute-Value/HomeApps" class="other" target="_blank"><b>ウェブアプリ</b></a>を，アプリごとにコンテナを分けて動かしています．
 
 - name: GitHub
   icon: fa-brands fa-github
