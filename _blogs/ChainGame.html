@@ -1,7 +1,7 @@
 ---
 title: 全部言えるかな？市町村・駅名ゲーム
 date: "2025-07-17 23:00:00"
-update: "2026-12-05 02:54:00"
+update: "2026-12-06 02:23:00"
 category: "Blog"
 hero: /blogs/images/ChainGame/hero.svg
 tags: ["JavaScript"]
@@ -9,81 +9,89 @@ layout: blog
 excerpt: JavaScriptで、お題の市町村や駅名をすべて答えるゲームを作ってみました
 ---
 
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <title>全部言えるかな？市町村・駅名ゲーム</title>
-  <style>
-    p {
-      padding: 10px;
-      margin: 10px 6%;
-    }
-    select {
-      margin: 10px 6%;
-      padding: 10px;
-      background-color: var(--theme);
-      color: var(--primary);
-    }
-    .chatContainer {
-      margin: 10px 6%;
-      padding: 10px;
-      width: 88%;
-      background-color: var(--entry);
-    }
-    #chatHistory {
-      height: 400px;
-      overflow-y: auto;
-    }
-    .user {
-      background-color: var(--theme);
-      border-radius: 10px;
-      max-width: 60%;
-      width: fit-content;
-      margin-top: 0px;
-      margin-left: 0px;
-    }
-    .assistant {
-      max-width: 60%;
-      margin-top: 0px;
-      margin-left: 0px;
-    }
-    #chatInput {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-color: var(--theme);
-      color: var(--primary);
-      border-radius: 10px;
-    }
-    #chatInputField {
-      background-color: var(--theme);
-      color: var(--primary);
-      border: none;
-      padding: 10px;
-      border-radius: 10px;
-    }
-    #sendButton {
-      background-color: var(--theme);
-      color: var(--primary);
-      width: 30px;
-      height: 30px;
-      border: none;
-      border-radius: 10px;
-    }
-  </style>
-  <script src="js/ChainGame.js" defer></script>
-</head>
-<body>
-  <h1>全部言えるかな？市町村・駅名ゲーム</h1>
-  <p>お題の市町村や駅名をすべて答える、チャット形式のゲームを作ってみました。自分の知識をお試しください。</p>
-  <p>ギブアップと入力すると、答えられなかったものが表示されます。</p>
-  <select id="dataFileSelector"></select>
-  <div class="chatContainer">
-    <div id="chatHistory"></div>
-    <div id="chatInput">
-      <input type="text" id="chatInputField" placeholder="回答を入力" style="flex: 1;">
-      <button id="sendButton"><i class="fa-solid fa-paper-plane"></i></button>
+<p>お題の市町村や駅名をすべて答えるゲームです。自分の知識をお試しください。</p>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  #chain { margin: 16px var(--content-x); }
+  #chain [hidden] { display: none; }
+  #chain button, #chain select, #chain input {
+    font: inherit; color: var(--primary); background: var(--entry);
+    border: 1px solid var(--table-border); border-radius: 8px; padding: 8px 12px;
+  }
+  #chain button { cursor: pointer; }
+  #chain button:disabled, #chain input:disabled { opacity: .5; cursor: default; }
+  #chain .row { display: flex; gap: 8px; }
+  #chain select, #chain input { flex: 1; min-width: 0; }
+  #chain input { font-size: 16px; }
+  #chain #chainAnswer { background: var(--accent); border-color: var(--accent); color: #fff; }
+  /* 主役は回答ボタンだけにして、ほかの操作は文字だけにする */
+  #chain #chainReset, #chain #chainGiveUp { background: none; border: 0; text-decoration: underline; }
+  /* 入力欄はマス目の下に置き、画面の下端に固定する */
+  #chain .panel { position: sticky; bottom: 0; z-index: 5; background: var(--theme); padding: 6px 0 10px; border-top: 1px solid var(--table-border); margin-top: 16px; }
+  /* お題の選択と回答一覧を見出しで区切る */
+  #chain .theme { margin-bottom: 20px; }
+  #chain .boardTitle { padding-top: 12px; border-top: 1px solid var(--table-border); font-weight: bold; }
+  #chain .count { font-weight: bold; margin-bottom: 4px; }
+  #chain .bar { height: 4px; border-radius: 2px; background: var(--table-border); overflow: hidden; }
+  #chain .status { align-items: flex-end; }
+  #chain .progress { flex: 1; min-width: 0; }
+  #chain #chainBar { height: 100%; width: 0; background: var(--primary); opacity: .55; transition: width .3s; }
+  #chain #chainMessage { min-height: 1.7em; margin-bottom: 4px; font-weight: bold; }
+  #chain #chainMessage.ok { color: var(--primary); }
+  #chain #chainMessage.ng { color: #e0662f; }
+  #chain ol { list-style: none; margin: 8px 0 16px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+  #chain li {
+    margin: 0; padding: 8px 4px; min-width: 0; text-align: center; overflow-wrap: anywhere; font-size: .9rem;
+    background: var(--table-border); border: 2px solid transparent; border-radius: 8px; scroll-margin: 90px 0 140px;
+  }
+  #chain li.ok { background: var(--entry); border-color: var(--accent); font-weight: bold; }
+  #chain li.missed { background: none; border: 2px solid #e0662f; color: #e0662f; }
+  #chain #chainMap:not([hidden]) ~ ol li { cursor: pointer; }
+  #chain li.selected { outline: 3px solid var(--primary); outline-offset: 1px; }
+  #chain #chainMap { scroll-margin-top: 75px; }
+  #chain #chainMap .leaflet-tooltip.ward-label { background: none; border: 0; box-shadow: none; color: #777; }
+  #chain #chainMap .ward-label::before { display: none; }
+  /* 駅のお題は路線図風 */
+  #chain ol.line { gap: 12px 0; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  #chain ol.line li { position: relative; border: 0; background: none; color: inherit; padding: 30px 2px 0; }
+  #chain ol.line li::before { content: ""; position: absolute; top: 8px; left: 0; right: 0; height: 6px; background: var(--table-border); }
+  #chain ol.line li::after { content: ""; position: absolute; top: 1px; left: calc(50% - 10px); width: 20px; height: 20px; border-radius: 50%; background: var(--theme); border: 3px solid #999; }
+  #chain ol.line li.ok::after { background: var(--entry); border-color: var(--accent); border-width: 5px; }
+  #chain ol.line li.missed { color: #e0662f; }
+  #chain ol.line li.missed::after { border: 3px solid #e0662f; }
+  #chain li.new { animation: chainPop .5s; }
+  @keyframes chainPop { 50% { transform: scale(1.15); } }
+  /* 位置を示す地図。z-index は下に固定した入力欄より奥にするため */
+  #chain #chainMap { position: relative; z-index: 0; height: min(55vh, 460px); margin-top: 8px; border-radius: 8px; background: #fff; color: #222; }
+  #chain #chainMap img { max-width: none; max-height: none; margin: 0; }
+  #chain #chainMap a { color: #333; }
+  #chain #chainMap .leaflet-tooltip { padding: 1px 4px; font-size: 12px; color: #222; }
+</style>
+
+<div id="chain">
+  <div class="row theme">
+    <select id="dataFileSelector" aria-label="お題"></select>
+    <button type="button" id="chainReset">最初から</button>
+  </div>
+  <div class="boardTitle">回答一覧</div>
+  <div id="chainMap" hidden></div>
+  <ol id="chainBoard"></ol>
+  <div class="row status">
+    <div class="progress">
+      <div class="count" id="chainCount"></div>
+      <div class="bar"><div id="chainBar"></div></div>
+    </div>
+    <button type="button" id="chainGiveUp">ギブアップ</button>
+  </div>
+  <div class="panel">
+    <div id="chainMessage" role="status"></div>
+    <div class="row">
+      <input type="text" id="chatInputField" placeholder="回答を入力して Enter" autocomplete="off">
+      <button type="button" id="chainAnswer">回答</button>
     </div>
   </div>
-</body>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="/blogs/js/ChainGame.js"></script>

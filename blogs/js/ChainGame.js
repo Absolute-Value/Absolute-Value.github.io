@@ -1,3 +1,4 @@
+(() => {
 const dataDir = "/blogs/data/";
 const dataFiles = [
   "愛知県の市町村",
@@ -20,117 +21,221 @@ const dataFiles = [
   "名鉄犬山線の駅",
 ];
 
-document.addEventListener("DOMContentLoaded", function() {
-  const selector = document.getElementById("dataFileSelector");
-  dataFiles.forEach(file => {
-    const option = document.createElement("option");
-    option.value = file;
-    option.textContent = file;
-    selector.appendChild(option);
+const $ = id => document.getElementById(id);
+const selector = $("dataFileSelector");
+const input = $("chatInputField");
+const board = $("chainBoard");
+
+let items = [];       // {name, reading, done, cell, marker} をデータの順に持つ
+let finished = true;  // 読み込み中・全問正解・ギブアップ後は入力を止める
+let loadId = 0;
+
+// 市町村と駅の位置。読み込めない場合は地図なしで遊べる
+const coordsLoaded = fetch(dataDir + "coords.json")
+  .then(response => response.ok ? response.json() : {})
+  .catch(() => ({}));
+let map = null;
+// 名古屋市の区の境界（地下鉄のお題で使う）
+const wardsLoaded = fetch(dataDir + "nagoya_wards.json")
+  .then(response => response.ok ? response.json() : null)
+  .catch(() => null);
+const wardsCredit = '<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html" target="_blank" rel="noopener">国土数値情報（行政区域）</a>を加工 (CC BY 4.0)';
+let markers = null;
+let tiles = null;
+let selected = null; // 一覧で選んでいる項目
+
+// 各位置にグレーの点を置く。駅のお題は順番に線で結ぶ
+function setupMap(points, wards) {
+  const box = $("chainMap");
+  box.hidden = !points || !window.L;
+  if (box.hidden) return;
+  if (!map) {
+    map = L.map(box, { scrollWheelZoom: false });
+    // 白地図。どのタイルまで使うかは下でお題ごとに指定する
+    tiles = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/blank/{z}/{x}/{y}.png", {
+      minZoom: 5, maxZoom: 13,
+      attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>'
+    }).addTo(map);
+    markers = L.layerGroup().addTo(map);
+  }
+  map.invalidateSize();
+  // ズーム10以上のタイルには市町村名が入る。駅のお題では見せ、市町村のお題では 9 までを拡大して使う
+  // （12以上は境界線がなくなるので、駅のお題でも 11 まで）
+  // 名古屋の地下鉄は区の地図を重ねるので、市名が重ならないようにする
+  const showWards = selector.value.startsWith("名古屋市営地下鉄") && !!wards;
+  tiles.options.maxNativeZoom = selector.value.endsWith("駅") && !showWards ? 11 : 9;
+  tiles.redraw();
+  map.attributionControl.removeAttribution(wardsCredit);
+  if (showWards) {
+    map.attributionControl.addAttribution(wardsCredit);
+    L.geoJSON(wards, { interactive: false, style: { color: "#777", weight: 1, fill: false } }).addTo(markers);
+    wards.features.forEach(({ properties }) => {
+      L.tooltip({ permanent: true, direction: "center", className: "ward-label" })
+        .setLatLng(properties.label).setContent(properties.name).addTo(markers);
+    });
+  }
+  if (selector.value.endsWith("駅")) {
+    const path = items.filter(item => points[item.name]).map(item => points[item.name]);
+    if (selector.value.includes("名城線")) path.push(path[0]); // 環状線
+    L.polyline(path, { color: "#888", weight: 3, interactive: false }).addTo(markers);
+  }
+  items.forEach(item => {
+    if (!points[item.name]) return;
+    item.marker = L.circleMarker(points[item.name], { radius: 6, color: "#fff", weight: 1.5, fillColor: "#888", fillOpacity: 1 }).addTo(markers);
   });
-});
+  // 東京都の島しょ部は初期表示の範囲から外す
+  const main = Object.values(points).filter(([lat]) => selector.value !== "東京都の市区町村" || lat > 35.4);
+  map.fitBounds(main, { padding: [16, 16], animate: false });
+}
 
-let currentDataArray = [];
-let usedDataArray = [];
-let currentDataFile = "";
+// 点の色を変えて名前を表示する
+function revealMarker(item, color) {
+  if (!item.marker) return;
+  item.marker.setStyle({ fillColor: color }).bringToFront();
+  item.marker.bindTooltip(item.name, { permanent: true, direction: "top" });
+}
 
-function loadDataFile(filename) {
-  fetch(dataDir + filename + ".txt")
-    .then(response => response.text())
-    .then(text => {
-      // 改行で分割し、空行を除去
-      currentDataArray = text.split('\n').map(s => s.split('\t')[0]).map(s => s.trim()).filter(s => s.length > 0);
-      usedDataArray = [];
-      updateChatHistoryCount();
+// 一覧で選んだ項目の位置を地図の中心にして、点を大きくする（拡大率は変えない）。再度押すと解除
+function focusItem(item) {
+  if (!item.marker || $("chainMap").hidden) return;
+  const previous = selected;
+  if (selected) {
+    selected.marker.setStyle({ color: "#fff", weight: 1.5 }).setRadius(6);
+    selected.cell.classList.remove("selected");
+    selected = null;
+  }
+  if (previous === item) return; // もう一度押したら選択を解除する
+  selected = item;
+  item.cell.classList.add("selected");
+  item.marker.setStyle({ color: "#222", weight: 3 }).setRadius(10).bringToFront();
+  map.panTo(item.marker.getLatLng());
+  // 一覧が長くて地図が画面外にあるときは、地図が見える位置まで戻る
+  $("chainMap").scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+dataFiles.forEach(file => selector.add(new Option(file, file)));
+
+// 全角半角の違いと空白をそろえる
+const normalize = s => s.normalize("NFKC").replace(/\s/g, "");
+
+function showMessage(text, type = "") {
+  const box = $("chainMessage");
+  box.textContent = text;
+  box.className = type;
+}
+
+function setFinished(value) {
+  finished = value;
+  input.disabled = $("chainAnswer").disabled = $("chainGiveUp").disabled = value;
+}
+
+function updateCount() {
+  const done = items.filter(item => item.done).length;
+  const rate = items.length ? Math.floor(done / items.length * 100) : 0;
+  $("chainCount").textContent = `正解率 ${rate}%（${done} / ${items.length}）`;
+  $("chainBar").style.width = items.length ? `${done / items.length * 100}%` : "0";
+}
+
+function loadDataFile() {
+  const file = selector.value;
+  const id = ++loadId;
+  items = [];
+  board.textContent = "";
+  if (markers) markers.clearLayers();
+  selected = null;
+  $("chainMap").hidden = true;
+  board.className = file.endsWith("駅") ? "line" : "";
+  input.value = "";
+  setFinished(true);
+  updateCount();
+  showMessage("読み込み中…");
+
+  const textLoaded = fetch(dataDir + file + ".txt")
+    .then(response => {
+      if (!response.ok) throw new Error(response.status);
+      return response.text();
+    });
+
+  Promise.all([textLoaded, coordsLoaded, wardsLoaded])
+    .then(([text, coords, wards]) => {
+      if (id !== loadId) return; // お題が切り替わった後の古い結果は捨てる
+      // 1列目が名前、2列目があれば読み
+      items = text.split("\n").map(line => line.split("\t").map(s => s.trim()))
+        .filter(cols => cols[0])
+        .map(([name, reading = ""]) => ({ name, reading, done: false, cell: document.createElement("li") }));
+      items.forEach(item => {
+        item.cell.textContent = "？";
+        // JR東海道線は西の駅（データの末尾）から順に、左上から並べる
+        if (file.startsWith("JR")) board.prepend(item.cell);
+        else board.appendChild(item.cell);
+        item.cell.tabIndex = 0;
+        item.cell.addEventListener("click", () => focusItem(item));
+        item.cell.addEventListener("keydown", e => { if (e.key === "Enter") focusItem(item); });
+      });
+      setupMap(coords[file], wards);
+      setFinished(false);
+      updateCount();
+      showMessage(`${file}は全部で${items.length}個あります。`);
+    })
+    .catch(() => {
+      if (id === loadId) showMessage("データを読み込めませんでした。「最初から」でやり直してください。", "ng");
     });
 }
 
-function updateChatHistoryCount() {
-  const chatHistory = document.getElementById("chatHistory");
-  chatHistory.innerHTML = "";
-  const message = document.createElement("p");
-  message.textContent = `${currentDataFile}は全部で${currentDataArray.length}個あります。`;
-  message.className = "assistant";
-  chatHistory.appendChild(message);
-}
-
-// 初期表示時に最初のファイルを読み込む
-document.addEventListener("DOMContentLoaded", function() {
-  const selector = document.getElementById("dataFileSelector");
-  if (selector.value) {
-    currentDataFile = selector.value;
-    loadDataFile(selector.value);
-  }
-  selector.addEventListener("change", function() {
-    currentDataFile = selector.value;
-    loadDataFile(selector.value);
+function giveUp() {
+  if (finished) return;
+  const rest = items.filter(item => !item.done);
+  rest.forEach(item => {
+    item.cell.textContent = item.name;
+    item.cell.classList.add("missed");
+    revealMarker(item, "#e0662f");
   });
-});
-
-const sendButton = document.getElementById("sendButton");
-const chatInputField = document.getElementById("chatInputField");
-const chatHistory = document.getElementById("chatHistory");
+  setFinished(true);
+  input.value = "";
+  showMessage(`残り${rest.length}個を表示しました。`, "ng");
+}
 
 function handleInput() {
-  const inputValue = chatInputField.value.trim();
-  if (!inputValue) return;
+  if (finished) return;
+  const value = normalize(input.value);
+  if (!value) return;
+  if (value === "ギブアップ") return giveUp();
 
-  const userMessage = document.createElement("p");
-  userMessage.textContent = `${inputValue}`;
-  userMessage.className = "user";
-  chatHistory.appendChild(userMessage);
+  const matches = items.filter(item =>
+    normalize(item.name) === value || (item.reading && normalize(item.reading) === value));
+  const fresh = matches.filter(item => !item.done);
+  input.value = "";
 
-  if (inputValue === "ギブアップ") {
-    const giveUpMessage = document.createElement("p");
-    giveUpMessage.textContent = `答えられなかったのは`;
-    for (let i = 0; i < currentDataArray.length; i++) {
-      if (!usedDataArray.includes(currentDataArray[i])) {
-        giveUpMessage.textContent += `${currentDataArray[i]}、`;
-      }
-    }
-    giveUpMessage.textContent += `でした。`;
-    giveUpMessage.className = "assistant";
-    chatHistory.appendChild(giveUpMessage);
-  }
-  else if (usedDataArray.includes(inputValue)) {
-    const incorrectMessage = document.createElement("p");
-    incorrectMessage.textContent = "既に答えています。";
-    incorrectMessage.className = "assistant";
-    chatHistory.appendChild(incorrectMessage);
-  } else {
-    const index = currentDataArray.indexOf(inputValue);
-    if (index !== -1) {
-        currentDataArray.splice(index, 1);
-        usedDataArray.push(inputValue);
-        const correctMessage = document.createElement("p");
-        if (currentDataArray.length === 0) {
-            correctMessage.textContent = `全て答えました。おめでとうございます！`;
-        } else {
-            correctMessage.textContent = `正解。残り${currentDataArray.length}個です。`;
-        }
-        correctMessage.className = "assistant";
-        chatHistory.appendChild(correctMessage);
-    } else {
-        const incorrectMessage = document.createElement("p");
-        incorrectMessage.textContent = "不正解です。";
-        incorrectMessage.className = "assistant";
-        chatHistory.appendChild(incorrectMessage);
-    }
-  }
-  chatInputField.value = "";
-  chatHistory.scrollTop = chatHistory.scrollHeight;
+  if (!matches.length) return showMessage(`「${value}」は不正解です。`, "ng");
+  if (!fresh.length) return showMessage(`「${matches[0].name}」は既に答えています。`, "ng");
+
+  fresh.forEach(item => {
+    item.done = true;
+    item.cell.textContent = item.name;
+    item.cell.classList.add("ok", "new");
+    revealMarker(item, "#2e8b57");
+  });
+  // 地図があるときは、地図が隠れないようにスクロールしない
+  if ($("chainMap").hidden) fresh[0].cell.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  updateCount();
+
+  const rest = items.filter(item => !item.done).length;
+  if (rest) return showMessage(`「${fresh[0].name}」正解！ 残り${rest}個です。`, "ok");
+  setFinished(true);
+  showMessage("🎉 全て答えました。おめでとうございます！", "ok");
 }
 
-sendButton.addEventListener("click", function() {
+selector.addEventListener("change", loadDataFile);
+$("chainReset").addEventListener("click", loadDataFile);
+$("chainGiveUp").addEventListener("click", giveUp);
+$("chainAnswer").addEventListener("click", () => {
   handleInput();
+  input.focus();
+});
+input.addEventListener("keydown", e => {
+  // 日本語入力の確定の Enter は無視する
+  if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) handleInput();
 });
 
-chatInputField.addEventListener("compositionend", function(e) {
-  // 日本語入力の確定時には何もしない
-});
-
-chatInputField.addEventListener("keydown", function(e) {
-  if (e.key === "Enter" && !e.isComposing) {
-    handleInput();
-  }
-});
+loadDataFile();
+})();
