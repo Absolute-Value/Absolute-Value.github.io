@@ -50,6 +50,8 @@ excerpt: JavaScriptで、お題の市町村や駅名をすべて答えるゲー�
   #chain #chainMap:not([hidden]) ~ ol li { cursor: pointer; }
   #chain li.selected { outline: 3px solid var(--primary); outline-offset: 1px; }
   #chain #chainMap { scroll-margin-top: 75px; }
+  #chain #chainMap .leaflet-tooltip.ward-label { background: none; border: 0; box-shadow: none; color: #777; }
+  #chain #chainMap .ward-label::before { display: none; }
   /* 駅のお題は路線図風 */
   #chain ol.line { gap: 12px 0; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   #chain ol.line li { position: relative; border: 0; background: none; color: inherit; padding: 30px 2px 0; }

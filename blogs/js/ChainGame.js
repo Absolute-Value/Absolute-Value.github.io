@@ -35,12 +35,17 @@ const coordsLoaded = fetch(dataDir + "coords.json")
   .then(response => response.ok ? response.json() : {})
   .catch(() => ({}));
 let map = null;
+// 名古屋市の区の境界（地下鉄のお題で使う）
+const wardsLoaded = fetch(dataDir + "nagoya_wards.json")
+  .then(response => response.ok ? response.json() : null)
+  .catch(() => null);
+const wardsCredit = '<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html" target="_blank" rel="noopener">国土数値情報（行政区域）</a>を加工 (CC BY 4.0)';
 let markers = null;
 let tiles = null;
 let selected = null; // 一覧で選んでいる項目
 
 // 各位置にグレーの点を置く。駅のお題は順番に線で結ぶ
-function setupMap(points) {
+function setupMap(points, wards) {
   const box = $("chainMap");
   box.hidden = !points || !window.L;
   if (box.hidden) return;
@@ -56,8 +61,19 @@ function setupMap(points) {
   map.invalidateSize();
   // ズーム10以上のタイルには市町村名が入る。駅のお題では見せ、市町村のお題では 9 までを拡大して使う
   // （12以上は境界線がなくなるので、駅のお題でも 11 まで）
-  tiles.options.maxNativeZoom = selector.value.endsWith("駅") ? 11 : 9;
+  // 名古屋の地下鉄は区の地図を重ねるので、市名が重ならないようにする
+  const showWards = selector.value.startsWith("名古屋市営地下鉄") && !!wards;
+  tiles.options.maxNativeZoom = selector.value.endsWith("駅") && !showWards ? 11 : 9;
   tiles.redraw();
+  map.attributionControl.removeAttribution(wardsCredit);
+  if (showWards) {
+    map.attributionControl.addAttribution(wardsCredit);
+    L.geoJSON(wards, { interactive: false, style: { color: "#777", weight: 1, fill: false } }).addTo(markers);
+    wards.features.forEach(({ properties }) => {
+      L.tooltip({ permanent: true, direction: "center", className: "ward-label" })
+        .setLatLng(properties.label).setContent(properties.name).addTo(markers);
+    });
+  }
   if (selector.value.endsWith("駅")) {
     const path = items.filter(item => points[item.name]).map(item => points[item.name]);
     if (selector.value.includes("名城線")) path.push(path[0]); // 環状線
@@ -140,8 +156,8 @@ function loadDataFile() {
       return response.text();
     });
 
-  Promise.all([textLoaded, coordsLoaded])
-    .then(([text, coords]) => {
+  Promise.all([textLoaded, coordsLoaded, wardsLoaded])
+    .then(([text, coords, wards]) => {
       if (id !== loadId) return; // お題が切り替わった後の古い結果は捨てる
       // 1列目が名前、2列目があれば読み
       items = text.split("\n").map(line => line.split("\t").map(s => s.trim()))
@@ -156,7 +172,7 @@ function loadDataFile() {
         item.cell.addEventListener("click", () => focusItem(item));
         item.cell.addEventListener("keydown", e => { if (e.key === "Enter") focusItem(item); });
       });
-      setupMap(coords[file]);
+      setupMap(coords[file], wards);
       setFinished(false);
       updateCount();
       showMessage(`${file}は全部で${items.length}個あります。`);
