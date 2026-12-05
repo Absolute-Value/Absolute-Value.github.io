@@ -229,6 +229,11 @@ function handleInput() {
     item.cell.classList.add("ok", "new");
     revealMarker(item, "#2e8b57");
   });
+  // 正解した位置が地図の表示範囲の外にあれば、そこへ移動する（拡大率は変えない）
+  const marker = fresh[0].marker;
+  if (marker && !$("chainMap").hidden && !map.getBounds().pad(-0.05).contains(marker.getLatLng())) {
+    map.panTo(marker.getLatLng());
+  }
   // 地図があるときは、地図が隠れないようにスクロールしない
   if ($("chainMap").hidden) fresh[0].cell.scrollIntoView({ block: "nearest", behavior: "smooth" });
   updateCount();
