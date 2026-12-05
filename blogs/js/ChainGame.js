@@ -1,25 +1,16 @@
 (() => {
 const dataDir = "/blogs/data/";
-const dataFiles = [
-  "愛知県の市町村",
-  "岐阜県の市町村",
-  "静岡県の市町村",
-  "東京都の市区町村",
-  "大阪府の市町村",
-  "東海道新幹線の駅",
-  "山陽新幹線の駅",
-  "東北新幹線の駅",
-  "九州新幹線の駅",
-  "北陸新幹線の駅",
-  "JR東海道線(豊橋-米原)の駅",
-  "JR東海道線(熱海-豊橋)の駅",
-  "名古屋市営地下鉄東山線の駅",
-  "名古屋市営地下鉄名城線の駅",
-  "名古屋市営地下鉄鶴舞線の駅",
-  "名古屋市営地下鉄桜通線の駅",
-  "名鉄名古屋本線の駅",
-  "名鉄犬山線の駅",
-];
+// カテゴリごとのお題。ファイル名がそのままお題の名前になる
+const dataGroups = {
+  "市町村": ["愛知県の市町村", "岐阜県の市町村", "静岡県の市町村", "東京都の市区町村", "大阪府の市町村"],
+  "JR": ["東海道新幹線の駅", "山陽新幹線の駅", "東北新幹線の駅", "九州新幹線の駅", "北陸新幹線の駅", "JR東海道線(豊橋-米原)の駅", "JR東海道線(熱海-豊橋)の駅"],
+  "名古屋市交通局": ["名古屋市営地下鉄東山線の駅", "名古屋市営地下鉄名城線の駅", "名古屋市営地下鉄鶴舞線の駅", "名古屋市営地下鉄桜通線の駅"],
+  "名鉄": ["名鉄名古屋本線の駅", "名鉄犬山線の駅"],
+  "高速道路のインター": ["東名・名神高速のインター", "新東名・新名神高速のインター", "中央道のインター", "東海北陸道のインター", "北陸道のインター", "名古屋高速の出入口", "名二環のインター", "東名阪道のインター"],
+  "高速道路のSA・PA": ["東名・名神高速のSA・PA", "新東名・新名神高速のSA・PA", "中央道のSA・PA", "東海北陸道のSA・PA", "北陸道のSA・PA", "東名阪道のSA・PA"],
+};
+const isStation = file => file.endsWith("駅");
+const isHighway = file => /(インター|SA・PA|出入口)$/.test(file);
 
 const $ = id => document.getElementById(id);
 const selector = $("dataFileSelector");
@@ -40,11 +31,12 @@ const wardsLoaded = fetch(dataDir + "nagoya_wards.json")
   .then(response => response.ok ? response.json() : null)
   .catch(() => null);
 const wardsCredit = '<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html" target="_blank" rel="noopener">国土数値情報（行政区域）</a>を加工 (CC BY 4.0)';
+const osmCredit = '位置の一部は © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';
 let markers = null;
 let tiles = null;
 let selected = null; // 一覧で選んでいる項目
 
-// 各位置にグレーの点を置く。駅のお題は順番に線で結ぶ
+// 各位置にグレーの点を置く。駅と高速道路のお題は順番に線で結ぶ
 function setupMap(points, wards) {
   const box = $("chainMap");
   box.hidden = !points || !window.L;
@@ -59,11 +51,11 @@ function setupMap(points, wards) {
     markers = L.layerGroup().addTo(map);
   }
   map.invalidateSize();
-  // ズーム10以上のタイルには市町村名が入る。駅のお題では見せ、市町村のお題では 9 までを拡大して使う
-  // （12以上は境界線がなくなるので、駅のお題でも 11 まで）
+  // ズーム10以上のタイルには市町村名が入る。駅と高速道路のお題では見せ、市町村のお題では 9 までを拡大して使う
+  // （12以上は境界線がなくなるので、市町村名を見せるお題でも 11 まで）
   // 名古屋の地下鉄は区の地図を重ねるので、市名が重ならないようにする
   const showWards = selector.value.startsWith("名古屋市営地下鉄") && !!wards;
-  tiles.options.maxNativeZoom = selector.value.endsWith("駅") && !showWards ? 11 : 9;
+  tiles.options.maxNativeZoom = (isStation(selector.value) || isHighway(selector.value)) && !showWards ? 11 : 9;
   tiles.redraw();
   map.attributionControl.removeAttribution(wardsCredit);
   if (showWards) {
@@ -74,10 +66,17 @@ function setupMap(points, wards) {
         .setLatLng(properties.label).setContent(properties.name).addTo(markers);
     });
   }
-  if (selector.value.endsWith("駅")) {
-    const path = items.filter(item => points[item.name]).map(item => points[item.name]);
-    if (selector.value.includes("名城線")) path.push(path[0]); // 環状線
-    L.polyline(path, { color: "#888", weight: 3, interactive: false }).addTo(markers);
+  map.attributionControl.removeAttribution(osmCredit);
+  if (isHighway(selector.value)) map.attributionControl.addAttribution(osmCredit);
+  if (isStation(selector.value) || isHighway(selector.value)) {
+    // データの空行は、路線や区間の切れ目
+    const paths = [[]];
+    items.forEach(item => {
+      if (item.newSegment) paths.push([]);
+      if (points[item.name]) paths[paths.length - 1].push(points[item.name]);
+    });
+    if (selector.value.includes("名城線")) paths[0].push(paths[0][0]); // 環状線
+    L.polyline(paths, { color: "#888", weight: 3, interactive: false }).addTo(markers);
   }
   items.forEach(item => {
     if (!points[item.name]) return;
@@ -113,10 +112,19 @@ function focusItem(item) {
   $("chainMap").scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
-dataFiles.forEach(file => selector.add(new Option(file, file)));
+Object.entries(dataGroups).forEach(([label, files]) => {
+  const group = document.createElement("optgroup");
+  group.label = label;
+  files.forEach(file => group.appendChild(new Option(file, file)));
+  selector.appendChild(group);
+});
 
-// 全角半角の違いと空白をそろえる
-const normalize = s => s.normalize("NFKC").replace(/\s/g, "");
+// 全角半角の違い、空白、表記ゆれ（ヶとケ、驒と騨）をそろえる
+const normalize = s => s.normalize("NFKC").replace(/\s/g, "").replace(/[ヶヵ]/g, "ケ").replace(/驒/g, "騨");
+// 高速道路のお題では「IC」「SA」などは付けても付けなくても正解にする
+const answerKey = s => isHighway(selector.value)
+  ? normalize(s).toUpperCase().replace(/(スマートインターチェンジ|インターチェンジ|サービスエリア|パーキングエリア|スマートIC|SIC|IC|インター|SA|PA|出入口|出口|入口)$/, "")
+  : normalize(s);
 
 function showMessage(text, type = "") {
   const box = $("chainMessage");
@@ -144,7 +152,7 @@ function loadDataFile() {
   if (markers) markers.clearLayers();
   selected = null;
   $("chainMap").hidden = true;
-  board.className = file.endsWith("駅") ? "line" : "";
+  board.className = isStation(file) || isHighway(file) ? "line" : "";
   input.value = "";
   setFinished(true);
   updateCount();
@@ -159,10 +167,15 @@ function loadDataFile() {
   Promise.all([textLoaded, coordsLoaded, wardsLoaded])
     .then(([text, coords, wards]) => {
       if (id !== loadId) return; // お題が切り替わった後の古い結果は捨てる
-      // 1列目が名前、2列目があれば読み
-      items = text.split("\n").map(line => line.split("\t").map(s => s.trim()))
-        .filter(cols => cols[0])
-        .map(([name, reading = ""]) => ({ name, reading, done: false, cell: document.createElement("li") }));
+      // 1列目が名前、2列目があれば読み（別の書き方）。空行は区間の切れ目
+      let newSegment = false;
+      items = [];
+      text.split("\n").forEach(line => {
+        const [name, reading = ""] = line.split("\t").map(s => s.trim());
+        if (!name) { newSegment = true; return; }
+        items.push({ name, reading, done: false, newSegment, cell: document.createElement("li") });
+        newSegment = false;
+      });
       items.forEach(item => {
         item.cell.textContent = "？";
         // JR東海道線は西の駅（データの末尾）から順に、左上から並べる
@@ -201,8 +214,9 @@ function handleInput() {
   if (!value) return;
   if (value === "ギブアップ") return giveUp();
 
+  const key = answerKey(value);
   const matches = items.filter(item =>
-    normalize(item.name) === value || (item.reading && normalize(item.reading) === value));
+    answerKey(item.name) === key || (item.reading && answerKey(item.reading) === key));
   const fresh = matches.filter(item => !item.done);
   input.value = "";
 
