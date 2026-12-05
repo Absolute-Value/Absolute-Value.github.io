@@ -1,34 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" font-family="'Hiragino Kaku Gothic ProN','Yu Gothic',Meiryo,sans-serif" font-weight="bold" text-anchor="middle">
-  <!-- 画面幅で上下左右が切れるため、主要な要素は中央（x:290〜910、y:75〜325）に置く -->
-  <rect width="1200" height="400" fill="#f4f7ec"/>
-  <!-- お題 -->
-  <rect x="380" y="76" width="440" height="52" rx="26" fill="#2b2f33"/>
-  <text x="600" y="111" font-size="27" fill="#fff"><tspan fill="#ffd45c">お題　</tspan>東山線の駅を全部！</text>
-  <!-- 路線（折り返し） -->
-  <path d="M250 180H850a50 50 0 0 1 0 100H250" fill="none" stroke="#f2b100" stroke-width="16"/>
-  <!-- 駅（塗りつぶしは正解済み、？は未回答） -->
-  <circle cx="335" cy="180" r="15" fill="#fff" stroke="#2b2f33" stroke-width="6"/>
-  <text x="335" y="226" font-size="23" fill="#2b2f33">本陣</text>
-  <circle cx="441" cy="180" r="15" fill="#fff" stroke="#a8adb0" stroke-width="4" stroke-dasharray="6 4"/>
-  <text x="441" y="226" font-size="25" fill="#9aa09a">？</text>
-  <circle cx="547" cy="180" r="15" fill="#fff" stroke="#2b2f33" stroke-width="6"/>
-  <text x="547" y="226" font-size="23" fill="#2b2f33">名古屋</text>
-  <circle cx="653" cy="180" r="15" fill="#fff" stroke="#2b2f33" stroke-width="6"/>
-  <text x="653" y="226" font-size="23" fill="#2b2f33">伏見</text>
-  <circle cx="759" cy="180" r="15" fill="#fff" stroke="#2b2f33" stroke-width="6"/>
-  <text x="759" y="226" font-size="23" fill="#2b2f33">栄</text>
-  <circle cx="865" cy="180" r="15" fill="#fff" stroke="#a8adb0" stroke-width="4" stroke-dasharray="6 4"/>
-  <text x="865" y="226" font-size="25" fill="#9aa09a">？</text>
-  <circle cx="865" cy="280" r="15" fill="#fff" stroke="#2b2f33" stroke-width="6"/>
-  <text x="865" y="326" font-size="23" fill="#2b2f33">千種</text>
-  <circle cx="759" cy="280" r="15" fill="#fff" stroke="#2b2f33" stroke-width="6"/>
-  <text x="759" y="326" font-size="23" fill="#2b2f33">今池</text>
-  <circle cx="653" cy="280" r="15" fill="#fff" stroke="#a8adb0" stroke-width="4" stroke-dasharray="6 4"/>
-  <text x="653" y="326" font-size="25" fill="#9aa09a">？</text>
-  <circle cx="547" cy="280" r="15" fill="#fff" stroke="#2b2f33" stroke-width="6"/>
-  <text x="547" y="326" font-size="23" fill="#2b2f33">覚王山</text>
-  <circle cx="441" cy="280" r="15" fill="#fff" stroke="#a8adb0" stroke-width="4" stroke-dasharray="6 4"/>
-  <text x="441" y="326" font-size="25" fill="#9aa09a">？</text>
-  <circle cx="335" cy="280" r="15" fill="#fff" stroke="#2b2f33" stroke-width="6"/>
-  <text x="335" y="326" font-size="23" fill="#2b2f33">東山公園</text>
+  <!-- 画面幅で上下左右が切れるため、主要な要素は中央（x:290〜910、y:80〜320）に置く -->
+  <rect width="1200" height="400" fill="#f3f4f6"/>
+  <!-- 3つの題材のカード -->
+  <g fill="#fff" stroke="#d7dade" stroke-width="2">
+    <rect x="294" y="84" width="196" height="232" rx="16"/>
+    <rect x="502" y="84" width="196" height="232" rx="16"/>
+    <rect x="710" y="84" width="196" height="232" rx="16"/>
+  </g>
+  <g font-size="24" fill="#2b2f33">
+    <text x="392" y="122">地名</text>
+    <text x="600" y="122">駅名</text>
+    <text x="808" y="122">高速道路</text>
+  </g>
+  <!-- 地名：区域と位置のピン -->
+  <path d="M334 170L378 146L420 160L452 148L458 196L432 232L384 222L340 236L324 202Z" fill="#e8ebe6" stroke="#9aa39a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M378 146L390 190L384 222M390 190L458 196" fill="none" stroke="#9aa39a" stroke-width="2"/>
+  <path d="M418 200C412 184 400 178 400 164a18 18 0 1 1 36 0C436 178 424 184 418 200Z" fill="#e0662f"/>
+  <circle cx="418" cy="164" r="6" fill="#fff"/>
+  <!-- 駅名：路線と駅 -->
+  <path d="M524 216C560 216 566 168 600 168S646 204 676 190" fill="none" stroke="#5b636b" stroke-width="9" stroke-linecap="round"/>
+  <g fill="#fff" stroke="#2b2f33" stroke-width="5">
+    <circle cx="530" cy="216" r="10"/>
+    <circle cx="600" cy="168" r="10"/>
+    <circle cx="672" cy="191" r="10"/>
+  </g>
+  <!-- 高速道路：案内標識 -->
+  <rect x="800" y="206" width="16" height="30" fill="#9aa0a6"/>
+  <rect x="736" y="144" width="144" height="70" rx="10" fill="#17784a"/>
+  <rect x="742" y="150" width="132" height="58" rx="6" fill="none" stroke="#fff" stroke-width="2"/>
+  <text x="808" y="190" font-size="30" fill="#fff">豊田 IC</text>
+  <!-- 回答欄（緑の枠は正解済み、？は未回答） -->
+  <g fill="#fff" stroke="#2e8b57" stroke-width="3">
+    <rect x="314" y="254" width="156" height="42" rx="8"/>
+    <rect x="522" y="254" width="156" height="42" rx="8"/>
+  </g>
+  <rect x="730" y="254" width="156" height="42" rx="8" fill="#e3e5e8"/>
+  <g font-size="23" fill="#2b2f33">
+    <text x="392" y="283">名古屋市</text>
+    <text x="600" y="283">金山</text>
+    <text x="808" y="283" fill="#7b8187">？</text>
+  </g>
 </svg>
