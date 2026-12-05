@@ -11,6 +11,7 @@ excerpt: JavaScriptで、お題の市町村や駅名をすべて答えるゲー�
 
 <p>お題の市町村や駅名をすべて答えるゲームです。自分の知識をお試しください。</p>
 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
   #chain { margin: 16px var(--content-x); }
   #chain [hidden] { display: none; }
@@ -46,6 +47,9 @@ excerpt: JavaScriptで、お題の市町村や駅名をすべて答えるゲー�
   }
   #chain li.ok { background: var(--entry); border-color: var(--accent); font-weight: bold; }
   #chain li.missed { background: none; border: 2px solid #e0662f; color: #e0662f; }
+  #chain #chainMap:not([hidden]) ~ ol li { cursor: pointer; }
+  #chain li.selected { outline: 3px solid var(--primary); outline-offset: 1px; }
+  #chain #chainMap { scroll-margin-top: 75px; }
   /* 駅のお題は路線図風 */
   #chain ol.line { gap: 12px 0; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   #chain ol.line li { position: relative; border: 0; background: none; color: inherit; padding: 30px 2px 0; }
@@ -56,6 +60,11 @@ excerpt: JavaScriptで、お題の市町村や駅名をすべて答えるゲー�
   #chain ol.line li.missed::after { border: 3px solid #e0662f; }
   #chain li.new { animation: chainPop .5s; }
   @keyframes chainPop { 50% { transform: scale(1.15); } }
+  /* 位置を示す地図。z-index は下に固定した入力欄より奥にするため */
+  #chain #chainMap { position: relative; z-index: 0; height: min(55vh, 460px); margin-top: 8px; border-radius: 8px; background: #fff; color: #222; }
+  #chain #chainMap img { max-width: none; max-height: none; margin: 0; }
+  #chain #chainMap a { color: #333; }
+  #chain #chainMap .leaflet-tooltip { padding: 1px 4px; font-size: 12px; color: #222; }
 </style>
 
 <div id="chain">
@@ -64,6 +73,7 @@ excerpt: JavaScriptで、お題の市町村や駅名をすべて答えるゲー�
     <button type="button" id="chainReset">最初から</button>
   </div>
   <div class="boardTitle">回答一覧</div>
+  <div id="chainMap" hidden></div>
   <ol id="chainBoard"></ol>
   <div class="row status">
     <div class="progress">
@@ -81,4 +91,5 @@ excerpt: JavaScriptで、お題の市町村や駅名をすべて答えるゲー�
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/blogs/js/ChainGame.js"></script>

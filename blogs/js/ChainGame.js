@@ -26,9 +26,76 @@ const selector = $("dataFileSelector");
 const input = $("chatInputField");
 const board = $("chainBoard");
 
-let items = [];       // {name, reading, done, cell} をデータの順に持つ
+let items = [];       // {name, reading, done, cell, marker} をデータの順に持つ
 let finished = true;  // 読み込み中・全問正解・ギブアップ後は入力を止める
 let loadId = 0;
+
+// 市町村と駅の位置。読み込めない場合は地図なしで遊べる
+const coordsLoaded = fetch(dataDir + "coords.json")
+  .then(response => response.ok ? response.json() : {})
+  .catch(() => ({}));
+let map = null;
+let markers = null;
+let tiles = null;
+let selected = null; // 一覧で選んでいる項目
+
+// 各位置にグレーの点を置く。駅のお題は順番に線で結ぶ
+function setupMap(points) {
+  const box = $("chainMap");
+  box.hidden = !points || !window.L;
+  if (box.hidden) return;
+  if (!map) {
+    map = L.map(box, { scrollWheelZoom: false });
+    // 白地図。どのタイルまで使うかは下でお題ごとに指定する
+    tiles = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/blank/{z}/{x}/{y}.png", {
+      minZoom: 5, maxZoom: 13,
+      attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>'
+    }).addTo(map);
+    markers = L.layerGroup().addTo(map);
+  }
+  map.invalidateSize();
+  // ズーム10以上のタイルには市町村名が入る。駅のお題では見せ、市町村のお題では 9 までを拡大して使う
+  // （12以上は境界線がなくなるので、駅のお題でも 11 まで）
+  tiles.options.maxNativeZoom = selector.value.endsWith("駅") ? 11 : 9;
+  tiles.redraw();
+  if (selector.value.endsWith("駅")) {
+    const path = items.filter(item => points[item.name]).map(item => points[item.name]);
+    if (selector.value.includes("名城線")) path.push(path[0]); // 環状線
+    L.polyline(path, { color: "#888", weight: 3, interactive: false }).addTo(markers);
+  }
+  items.forEach(item => {
+    if (!points[item.name]) return;
+    item.marker = L.circleMarker(points[item.name], { radius: 6, color: "#fff", weight: 1.5, fillColor: "#888", fillOpacity: 1 }).addTo(markers);
+  });
+  // 東京都の島しょ部は初期表示の範囲から外す
+  const main = Object.values(points).filter(([lat]) => selector.value !== "東京都の市区町村" || lat > 35.4);
+  map.fitBounds(main, { padding: [16, 16], animate: false });
+}
+
+// 点の色を変えて名前を表示する
+function revealMarker(item, color) {
+  if (!item.marker) return;
+  item.marker.setStyle({ fillColor: color }).bringToFront();
+  item.marker.bindTooltip(item.name, { permanent: true, direction: "top" });
+}
+
+// 一覧で選んだ項目の位置を地図の中心にして、点を大きくする（拡大率は変えない）。再度押すと解除
+function focusItem(item) {
+  if (!item.marker || $("chainMap").hidden) return;
+  const previous = selected;
+  if (selected) {
+    selected.marker.setStyle({ color: "#fff", weight: 1.5 }).setRadius(6);
+    selected.cell.classList.remove("selected");
+    selected = null;
+  }
+  if (previous === item) return; // もう一度押したら選択を解除する
+  selected = item;
+  item.cell.classList.add("selected");
+  item.marker.setStyle({ color: "#222", weight: 3 }).setRadius(10).bringToFront();
+  map.panTo(item.marker.getLatLng());
+  // 一覧が長くて地図が画面外にあるときは、地図が見える位置まで戻る
+  $("chainMap").scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
 
 dataFiles.forEach(file => selector.add(new Option(file, file)));
 
@@ -58,18 +125,23 @@ function loadDataFile() {
   const id = ++loadId;
   items = [];
   board.textContent = "";
+  if (markers) markers.clearLayers();
+  selected = null;
+  $("chainMap").hidden = true;
   board.className = file.endsWith("駅") ? "line" : "";
   input.value = "";
   setFinished(true);
   updateCount();
   showMessage("読み込み中…");
 
-  fetch(dataDir + file + ".txt")
+  const textLoaded = fetch(dataDir + file + ".txt")
     .then(response => {
       if (!response.ok) throw new Error(response.status);
       return response.text();
-    })
-    .then(text => {
+    });
+
+  Promise.all([textLoaded, coordsLoaded])
+    .then(([text, coords]) => {
       if (id !== loadId) return; // お題が切り替わった後の古い結果は捨てる
       // 1列目が名前、2列目があれば読み
       items = text.split("\n").map(line => line.split("\t").map(s => s.trim()))
@@ -80,7 +152,11 @@ function loadDataFile() {
         // JR東海道線は西の駅（データの末尾）から順に、左上から並べる
         if (file.startsWith("JR")) board.prepend(item.cell);
         else board.appendChild(item.cell);
+        item.cell.tabIndex = 0;
+        item.cell.addEventListener("click", () => focusItem(item));
+        item.cell.addEventListener("keydown", e => { if (e.key === "Enter") focusItem(item); });
       });
+      setupMap(coords[file]);
       setFinished(false);
       updateCount();
       showMessage(`${file}は全部で${items.length}個あります。`);
@@ -95,7 +171,8 @@ function giveUp() {
   const rest = items.filter(item => !item.done);
   rest.forEach(item => {
     item.cell.textContent = item.name;
-    item.cell.className = "missed";
+    item.cell.classList.add("missed");
+    revealMarker(item, "#e0662f");
   });
   setFinished(true);
   input.value = "";
@@ -119,9 +196,11 @@ function handleInput() {
   fresh.forEach(item => {
     item.done = true;
     item.cell.textContent = item.name;
-    item.cell.className = "ok new";
+    item.cell.classList.add("ok", "new");
+    revealMarker(item, "#2e8b57");
   });
-  fresh[0].cell.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  // 地図があるときは、地図が隠れないようにスクロールしない
+  if ($("chainMap").hidden) fresh[0].cell.scrollIntoView({ block: "nearest", behavior: "smooth" });
   updateCount();
 
   const rest = items.filter(item => !item.done).length;
