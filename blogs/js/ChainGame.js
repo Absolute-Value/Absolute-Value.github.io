@@ -51,11 +51,11 @@ function setupMap(points, wards) {
     markers = L.layerGroup().addTo(map);
   }
   map.invalidateSize();
-  // ズーム10以上のタイルには市町村名が入る。駅のお題では見せ、市町村のお題では 9 までを拡大して使う
-  // （12以上は境界線がなくなるので、駅のお題でも 11 まで）
+  // ズーム10以上のタイルには市町村名が入る。駅と高速道路のお題では見せ、市町村のお題では 9 までを拡大して使う
+  // （12以上は境界線がなくなるので、市町村名を見せるお題でも 11 まで）
   // 名古屋の地下鉄は区の地図を重ねるので、市名が重ならないようにする
   const showWards = selector.value.startsWith("名古屋市営地下鉄") && !!wards;
-  tiles.options.maxNativeZoom = isStation(selector.value) && !showWards ? 11 : 9;
+  tiles.options.maxNativeZoom = (isStation(selector.value) || isHighway(selector.value)) && !showWards ? 11 : 9;
   tiles.redraw();
   map.attributionControl.removeAttribution(wardsCredit);
   if (showWards) {
