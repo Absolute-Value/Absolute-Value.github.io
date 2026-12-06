@@ -195,8 +195,55 @@ function loadDataFile() {
     });
 }
 
+// スマホでは、入力中は地図と入力欄だけを表示する（入力モード）
+const chain = $("chain");
+const viewport = window.visualViewport;
+let typingScroll = null; // 入力モードに入る前のスクロール位置。null なら通常の表示
+
+// キーボードを除いた、見えている範囲に合わせる
+function fitTyping() {
+  if (typingScroll === null) return;
+  chain.style.top = `${viewport.offsetTop}px`;
+  chain.style.height = `${viewport.height}px`;
+  map.invalidateSize();
+}
+
+function startTyping() {
+  if (typingScroll !== null || !viewport || $("chainMap").hidden || !matchMedia("(max-width: 600px)").matches) return;
+  typingScroll = window.scrollY;
+  chain.classList.add("typing");
+  map.attributionControl.setPosition("topright"); // 下端は隠れることがある
+  document.documentElement.style.overflow = "hidden";
+  $("chainClose").hidden = false;
+  fitTyping();
+}
+
+function endTyping() {
+  if (typingScroll === null) return;
+  const y = typingScroll;
+  typingScroll = null;
+  input.blur();
+  chain.classList.remove("typing");
+  map.attributionControl.setPosition("bottomright");
+  chain.style.top = chain.style.height = "";
+  document.documentElement.style.overflow = "";
+  $("chainClose").hidden = true;
+  map.invalidateSize();
+  window.scrollTo({ top: y, behavior: "instant" });
+}
+
+input.addEventListener("focus", startTyping);
+$("chainClose").addEventListener("click", endTyping);
+// ボタンを押してもキーボードが閉じないようにする
+$("chainAnswer").addEventListener("pointerdown", e => e.preventDefault());
+if (viewport) {
+  viewport.addEventListener("resize", fitTyping);
+  viewport.addEventListener("scroll", fitTyping);
+}
+
 function giveUp() {
   if (finished) return;
+  endTyping();
   const rest = items.filter(item => !item.done);
   rest.forEach(item => {
     item.cell.textContent = item.name;
@@ -241,6 +288,7 @@ function handleInput() {
   const rest = items.filter(item => !item.done).length;
   if (rest) return showMessage(`「${fresh[0].name}」正解！ 残り${rest}個です。`, "ok");
   setFinished(true);
+  endTyping();
   showMessage("🎉 全て答えました。おめでとうございます！", "ok");
 }
 

@@ -1,7 +1,7 @@
 ---
 title: 全部言えるかな？地名・駅名・高速道路ゲーム
 date: "2025-07-17 23:00:00"
-update: "2026-12-06 02:57:00"
+update: "2026-12-06 11:43:00"
 category: "Blog"
 hero: /blogs/images/ChainGame/hero.svg
 tags: ["JavaScript"]
@@ -67,6 +67,19 @@ excerpt: JavaScriptで、お題の地名・駅名・高速道路の施設名を�
   #chain #chainMap img { max-width: none; max-height: none; margin: 0; }
   #chain #chainMap a { color: #333; }
   #chain #chainMap .leaflet-tooltip { padding: 1px 4px; font-size: 12px; color: #222; }
+  /* スマホで入力中は、キーボードより上を入力欄と地図だけにする（top と height は JS で指定）。
+     ブラウザが下端にURLの帯を重ねることがあるので、入力欄は上に置く */
+  #chain.typing { position: fixed; left: 0; right: 0; top: 0; height: 100%; z-index: 10000; margin: 0; display: flex; flex-direction: column-reverse; background: var(--theme); }
+  #chain.typing .theme, #chain.typing .boardTitle, #chain.typing ol, #chain.typing .status { display: none; }
+  #chain.typing #chainMap { flex: 1; min-height: 0; height: auto; margin: 0; border-radius: 0; }
+  #chain.typing .panel { position: static; margin: 0; border: 0; padding: 6px 8px; }
+  #chain.typing #chainMessage { min-height: 0; margin-bottom: 4px; font-size: .85rem; line-height: 1.5; }
+  #chain #chainClose { background: none; border: 0; padding: 8px 4px; text-decoration: underline; }
+  #chainHistory { margin: 32px var(--content-x) 16px; padding-top: 12px; border-top: 1px solid var(--table-border); font-size: .85rem; }
+  #chainHistory h2 { font-size: 1rem; margin: 0 0 8px; }
+  #chainHistory dl, #chainHistory dd, #chainHistory ul { margin: 0; }
+  #chainHistory dt { font-weight: bold; margin-top: 8px; }
+  #chainHistory ul { padding-left: 1.4em; }
 </style>
 
 <div id="chain">
@@ -87,10 +100,33 @@ excerpt: JavaScriptで、お題の地名・駅名・高速道路の施設名を�
   <div class="panel">
     <div id="chainMessage" role="status"></div>
     <div class="row">
-      <input type="text" id="chatInputField" placeholder="回答を入力して Enter" autocomplete="off">
+      <input type="search" enterkeyhint="send" id="chatInputField" placeholder="回答を入力して Enter" autocomplete="off">
       <button type="button" id="chainAnswer">回答</button>
+      <button type="button" id="chainClose" hidden>閉じる</button>
     </div>
   </div>
+</div>
+
+<div id="chainHistory">
+  <h2>アップデート履歴</h2>
+  <dl>
+    <dt>2026-12-06</dt>
+    <dd>
+      <ul>
+        <li>位置が分かる地図を追加しました（名古屋市営地下鉄は区の境界も表示）</li>
+        <li>高速道路のインターとSA・PAのお題を追加し、お題をカテゴリ分けしました</li>
+        <li>回答一覧が埋まっていく画面に変更しました</li>
+        <li>スマホで入力中は、地図を大きく表示するようにしました</li>
+        <li>正解した位置が地図の外にあるときは、そこへ移動するようにしました</li>
+        <li>名称を「全部言えるかな？地名・駅名・高速道路ゲーム」に変更しました</li>
+        <li>名古屋市営地下鉄の駅名を最新のものに更新しました</li>
+      </ul>
+    </dd>
+    <dt>2025-07-19</dt>
+    <dd><ul><li>東海道線のお題を修正しました</li></ul></dd>
+    <dt>2025-07-18</dt>
+    <dd><ul><li>公開しました。東京と大阪のお題も追加しました</li></ul></dd>
+  </dl>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
