@@ -166,14 +166,6 @@ header {
   width: 256px;
 }
 
-.menu-icon {
-  color: white;
-  float: right;
-  font-size: 25px;
-  padding: 21px 0;
-  display: none;
-}
-
 .left {
   float: left;
 }
@@ -252,10 +244,6 @@ header {
 .share-btn.share-twitter:hover  { background-color: #000; }
 .share-btn.share-facebook:hover { background-color: #1877f2; }
 .share-btn.share-linkedin:hover { background-color: #0a66c2; }
-
-.master:hover {
-  color: #325E35;
-}
 
 @media all and (max-width: 720px) {
   .icon {
