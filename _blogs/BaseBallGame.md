@@ -21,11 +21,12 @@ excerpt: '<span style="color: #42b983;">[遊べます！] </span>3D野球ゲー�
   #wrap,#wrap *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   #wrap{overflow:hidden;background:var(--night);
     font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;user-select:none;}
-  /* 基本: ページの横幅いっぱいに表示(埋め込み向け) */
-  #wrap{position:relative;width:100%;display:flex;align-items:center;justify-content:center;}
+  /* 基本: 記事の本文と同じ幅で表示 */
+  #wrap{position:relative;display:flex;align-items:center;justify-content:center;}
+  #wrap.gameFrame{margin:0 var(--content-x);border-radius:var(--radius);}
   canvas{display:block;width:100%;height:auto;cursor:none;box-shadow:0 0 80px rgba(0,0,0,.6);touch-action:none;}
   /* 全画面時(Fullscreen API / 疑似フルスクリーン共通) */
-  #wrap:fullscreen,#wrap.fakefull{position:fixed;inset:0;width:100vw;height:100vh;background:var(--night);z-index:999;}
+  #wrap:fullscreen,#wrap.fakefull{position:fixed;inset:0;margin:0;border-radius:0;width:100vw;height:100vh;background:var(--night);z-index:999;}
   #wrap:fullscreen canvas,#wrap.fakefull canvas{width:auto;height:auto;max-width:100vw;max-height:100vh;}
   #fsBtn,#volBtn{position:absolute;bottom:12px;z-index:20;
     width:44px;height:44px;border-radius:10px;border:1px solid rgba(242,182,50,.5);
@@ -62,7 +63,7 @@ excerpt: '<span style="color: #42b983;">[遊べます！] </span>3D野球ゲー�
   @media (prefers-reduced-motion:reduce){#msg.show{animation-duration:.01s;}}
 </style>
 </head>
-<div id="wrap">
+<div id="wrap" class="gameFrame">
   <canvas id="cv" width="800" height="600"></canvas>
   <div id="msg"></div>
   <button id="volBtn" title="音量">🔊</button>
