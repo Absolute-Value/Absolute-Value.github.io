@@ -15,7 +15,8 @@ layout: header
     <img src="{{page.hero | relative_url}}" class="hero">
     <h1>{{page.title}}</h1>
     <div class="page-meta">
-      <span><span class="fa fa-calendar"></span> {{ page.date | date: "%b %-d, %Y" }}</span>
+      <span><span class="fa fa-calendar" title="投稿日" aria-label="投稿日"></span> {{ page.date | date: "%b %-d, %Y" }}</span>
+      {% assign d = page.date | date: "%Y%m%d" %}{% assign u = page.update | date: "%Y%m%d" %}{% if u != d %}<span class="meta-updated"><span class="fa fa-refresh" title="更新日" aria-label="更新日"></span> {{ page.update | date: "%b %-d, %Y" }}</span>{% endif %}
       <span><span class="fa fa-flag"></span> {% for tag in page.tags %}{{tag}}{% unless forloop.last %}, {% endunless %}{% endfor %}</span>
     </div>
     <div class="share-btn-wrapper">
