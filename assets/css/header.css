@@ -20,9 +20,9 @@ header .container {
 .header-name {
   padding: 0 8px;
   color: white;
-  font-size: x-large;
+  font-size: 1.15rem;
   font-weight: 400;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
   white-space: nowrap;
 }
 

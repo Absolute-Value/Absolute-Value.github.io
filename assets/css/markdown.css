@@ -6,8 +6,65 @@ h1, h2, h3, h4, p, .hero, table, .highlight, .gist {
   padding-right: 0;
 }
 
+/* ---- 見出しの大きさ（1.25倍ずつの比率） ---- */
+h1, h2, h3, h4 {
+  line-height: 1.4;
+  font-feature-settings: "palt";
+  letter-spacing: 0.02em;
+}
+
+h1 { font-size: 1.9rem; }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.2rem; }
+h4 { font-size: 1.05rem; }
+
+/* 記事本文の見出し：上を広く・下を狭くして、見出しと続く段落をひとまとまりに見せる */
+#markdown-content > h1,
+#markdown-content > h2 {
+  margin-top: 2.4em;
+  margin-bottom: 0.6em;
+}
+
+#markdown-content > h2 {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--table-border);
+}
+
+#markdown-content > h3,
+#markdown-content > h4 {
+  margin-top: 1.8em;
+  margin-bottom: 0.4em;
+}
+
+/* 記事本文中のリンクは下線を付けて本文と区別する */
+#markdown-content > :is(p, ul, ol, blockquote, table) a {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+blockquote {
+  margin: 1em var(--content-x);
+  padding: 0.2em 0 0.2em 1em;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+}
+
+blockquote p {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+hr {
+  margin: 2em var(--content-x);
+  border: 0;
+  border-top: 1px solid var(--table-border);
+}
+
 /* トップレベルの見出しにアクセントの短い下線 */
-body > h1::after {
+body > h1::after,
+.reading > h1::after {
   content: "";
   display: block;
   width: 40px;
@@ -84,11 +141,17 @@ table.highlight tr:nth-child(n) td {
 }
 
 a:hover {
-  color: #42b983;
+  color: var(--accent);
 }
 
 img {
   max-width: 90%;
+}
+
+/* 記事本文の図は本文の幅いっぱいまで使えるようにする */
+#markdown-content > p img {
+  max-width: 100%;
+  height: auto;
 }
 
 /* ---- 表（コードの行番号用の表は除く） ---- */
@@ -296,5 +359,10 @@ div.highlight {
 @media all and (max-width: 720px) {
   img {
     max-height: 200px;
+  }
+
+  /* 記事の図は小さく潰さず、横幅に合わせて縮める */
+  #markdown-content > p img {
+    max-height: none;
   }
 }

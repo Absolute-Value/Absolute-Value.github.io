@@ -17,7 +17,7 @@ excerpt: '<span style="color: #42b983;">[遊べます！] </span>ChatGPTに作�
       height: auto;
       max-width: 640px;
       border: 2px solid #999;
-      margin-left: 5%;
+      margin-left: var(--content-x);
     }
   </style>
   <script>
