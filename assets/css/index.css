@@ -28,8 +28,7 @@
   width: 100%;
   text-align: center;
   font-size: 12px;
-  color: var(--primary);
-  opacity: 0.8;
+  color: var(--muted);
 }
 
 .skill::before {
@@ -231,7 +230,7 @@ body:has(.skill-modal[open]) {
   height: 70px;
   overflow: hidden;
   font-size: 0.9rem;
-  opacity: 0.85;
+  color: var(--muted);
 }
 
 /* ---- リンクのホバー色 ---- */
@@ -342,7 +341,7 @@ body:has(.skill-modal[open]) {
   display: block;
   font-size: 0.85rem;
   line-height: 1.5;
-  opacity: 0.7;
+  color: var(--muted);
 }
 
 /* 研究室カード */
@@ -387,7 +386,7 @@ body:has(.skill-modal[open]) {
 .lab-address {
   display: block;
   font-size: 0.85rem;
-  opacity: 0.7;
+  color: var(--muted);
 }
 
 /* ---- 出版物 ---- */
@@ -450,7 +449,7 @@ body:has(.skill-modal[open]) {
 
 .pub-date {
   font-size: 0.8rem;
-  opacity: 0.7;
+  color: var(--muted);
 }
 
 .pub-title {
@@ -475,7 +474,7 @@ body:has(.skill-modal[open]) {
 
 .pub-venue {
   font-size: 0.8rem;
-  opacity: 0.7;
+  color: var(--muted);
 }
 
 .pub-pdf {
@@ -501,4 +500,17 @@ body:has(.skill-modal[open]) {
 .pub-pdf:hover {
   color: white;
   background-color: #e5534b;
+}
+
+/* ---- セクションの区切り ---- */
+/* トップページの大見出しの前を広く空けて、セクションの切れ目をはっきりさせる */
+body > h1 {
+  margin-top: 3.5rem;
+  margin-bottom: 1rem;
+}
+
+body > h2,
+.profile-grid h2 {
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
 }

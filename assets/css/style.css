@@ -5,7 +5,13 @@
 :root {
   --accent: #42b983;
   --radius: 12px;
-  --content-x: 6%;
+  /* 左右の余白。広い画面では中身の幅を --wide に収めて中央に寄せる */
+  --wide: 72rem;
+  /* 記事ページの中身の幅 */
+  --measure: 60rem;
+  --content-x: max(6%, calc((100% - var(--wide)) / 2));
+  --muted: #5b6168;
+  --meta-icon: #8b9aa8;
   --theme: #eef0f3;
   --primary: #2b2f33;
   --entry: #fafbfc;
@@ -21,6 +27,8 @@
   --shadow-hover: 0 4px 8px rgba(0, 0, 0, 0.08), 0 12px 28px rgba(0, 0, 0, 0.12);
   --theme: #eef0f3;
   --primary: #2b2f33;
+  --muted: #5b6168;
+  --meta-icon: #8b9aa8;
   --entry: #fafbfc;
   --header: rgba(34, 49, 52, 0.75);
   --scrollbar-bg: #eef0f3;
@@ -31,6 +39,8 @@
 .dark-theme {
   --theme: rgb(29, 30, 32);
   --primary: rgb(218, 218, 219);
+  --muted: #a3a5aa;
+  --meta-icon: #7d8b98;
   --entry: rgb(46, 46, 51);
   --header: rgba(29, 36, 37, 0.75);
   --border: rgba(255, 255, 255, 0.08);
@@ -70,7 +80,8 @@
 body {
   margin: 0;
   font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-  line-height: 1.7;
+  font-size: 17px;
+  line-height: 1.85;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
@@ -86,8 +97,75 @@ a {
 }
 
 footer p {
-  color: #b3aeb5;
+  color: var(--muted);
   font-size: 12px;
+}
+
+/* キーボード操作時のフォーカスを見えるようにする */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* 動きを減らす設定の人には、ホバー時の移動やアニメーションを止める */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  a:hover,
+  .post:hover,
+  .repo:hover,
+  .pub:hover,
+  .lab-card:hover,
+  .skill:hover {
+    transform: none !important;
+  }
+}
+
+/* ---- 記事ページ（note / blog / post） ---- */
+/* 記事ページは本文もゲームなどの部品も同じ --measure の幅にそろえる */
+.reading {
+  --content-x: max(6%, calc((100% - var(--measure)) / 2));
+}
+
+/* 日付・タグ・学会などのメタ情報を1か所にまとめて控えめに表示 */
+.page-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0 var(--content-x) 16px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.page-meta > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.page-meta .fa {
+  margin: 0;
+  color: var(--meta-icon);
+}
+
+.page-meta a {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.page-meta a:hover {
+  color: var(--accent);
 }
 
 footer {
@@ -148,7 +226,7 @@ header {
   margin-top: 89px;
   width: calc(100% - 2 * var(--content-x));
   max-width: none;
-  height: 360px;
+  height: clamp(200px, 32vw, 380px);
   max-height: none;
   object-fit: cover;
   border-radius: var(--radius);
@@ -158,7 +236,6 @@ header {
 @media all and (max-width: 720px) {
   .hero {
     margin-top: 77px;
-    height: 200px;
   }
 }
 
