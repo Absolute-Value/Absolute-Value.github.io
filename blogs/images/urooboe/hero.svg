@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <!-- 画面幅で上下左右が切れるため、主要な要素は中央に置く -->
+  <rect width="1200" height="400" fill="#c4ddee"/>
+  <path d="M0 0H1200V250C1110 240 1060 300 960 290S840 340 740 320S600 370 500 340S330 350 250 310S90 320 0 280Z" fill="#fff" stroke="#8fa0b3" stroke-width="3"/>
+  <g fill="none" stroke="#c3cdd7" stroke-width="2">
+    <path d="M150 0L190 110L130 210L170 309M190 110L360 90L420 190L390 338M360 90L400 0M420 190L600 170L640 60L620 0M600 170L640 260L610 347M640 260L800 220L830 326M800 220L820 100L770 0M820 100L1000 120L1050 0M1000 120L980 290M1000 120L1200 160"/>
+  </g>
+  <path d="M700 0C680 70 740 120 710 190S750 280 740 320" fill="none" stroke="#9cc7e2" stroke-width="7"/>
+  <!-- 本物の線と、うろ覚えの線 -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M310 270C370 250 390 180 460 190S540 270 620 240S700 130 780 140S850 180 890 120" stroke="#fff" stroke-width="20"/>
+    <path d="M310 270C370 250 390 180 460 190S540 270 620 240S700 130 780 140S850 180 890 120" stroke="#0b4ea2" stroke-width="13"/>
+    <path d="M310 270C350 200 420 130 490 160S560 300 650 280S730 190 790 200S880 190 890 120" stroke="#fff" stroke-width="16"/>
+    <path d="M310 270C350 200 420 130 490 160S560 300 650 280S730 190 790 200S880 190 890 120" stroke="#d2503c" stroke-width="10"/>
+  </g>
+  <g fill="#fff" stroke="#10233d" stroke-width="9"><circle cx="310" cy="270" r="15"/><circle cx="890" cy="120" r="15"/></g>
+  <!-- 番号の代わりに「?」を入れた標識 -->
+  <g transform="translate(545 42) scale(1.15)">
+    <path d="M16 3H84Q99 5 97 21C93 50 78 74 60 87Q50 93 40 87C22 74 7 50 3 21Q1 5 16 3Z" fill="#0b4ea2" stroke="#fff" stroke-width="5"/>
+    <text x="50" y="65" text-anchor="middle" fill="#fff" font-size="58" font-weight="bold" font-family="sans-serif">?</text>
+  </g>
+</svg>

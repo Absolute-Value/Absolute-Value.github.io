@@ -1,0 +1,52 @@
+:root{color-scheme:light dark;--blue:light-dark(#2f5f8c,#3d6d99);--bg:light-dark(#f9fafa,#17232f);--ink:light-dark(#22344a,#e3e9ee);--dim:light-dark(#56677a,#a6b4c1);--line:light-dark(#d3dbe1,#37485a);--on:light-dark(#2f5f8c,#3d6d99);--red:#d2503c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.6 "M PLUS 1p","Hiragino Sans","Noto Sans JP",sans-serif}
+h1,h2,p,fieldset{margin:0}button{font:700 16px/1.2 inherit;font-family:inherit;color:inherit;cursor:pointer;border-radius:8px;min-height:44px;padding:8px 14px;border:0;touch-action:manipulation}
+button:focus-visible,summary:focus-visible,label:has(:focus-visible){outline:3px solid #ffb300;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--on);color:#fff;font-weight:800}.sub{background:var(--bg);box-shadow:inset 0 0 0 2px var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row .go{flex:1 1 150px}
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;background:#cfe2f0}
+.panel{position:fixed;inset:auto 0 0;max-height:76%;overflow-y:auto;scroll-padding-bottom:84px;background:var(--bg);padding:18px max(16px,4vw) 22px;display:grid;gap:8px;align-content:start;border-top:6px solid var(--blue)}
+h1{font-size:clamp(32px,8.4vw,44px);line-height:1.05;font-weight:800}
+.lead{font-size:15px;line-height:1.45}
+fieldset{border:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}legend{font-size:14px;font-weight:700;color:var(--dim);padding:0 0 2px}
+fieldset label{position:relative;flex:1 1 auto;text-align:center;font-weight:700;font-size:15px;padding:9px 8px;min-height:44px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--line);cursor:pointer}
+fieldset input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0}
+fieldset label:has(:checked){background:var(--blue);color:#fff;box-shadow:none}
+.note,details{font-size:14px;color:var(--dim);line-height:1.55}details p{margin-top:8px;overflow-wrap:anywhere}summary{cursor:pointer;padding:8px 0}
+#pick{max-height:none;top:0;border:0}#pick .head{align-items:center;position:sticky;top:-18px;background:var(--bg);padding:10px 0;z-index:1}#pick h2{font-size:22px;font-weight:800}
+#picklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#picklist button{background:none;box-shadow:inset 0 0 0 2px var(--line);text-align:start;display:flex;gap:8px;align-items:center;justify-content:space-between}#picklist .nm{display:grid;gap:2px}
+#picklist small{white-space:pre-line;font-size:13px;font-weight:500;color:var(--dim)}#picklist .go{background:var(--on)}
+#picklist .done{position:relative;overflow:hidden;box-shadow:none;background:var(--tint);padding-bottom:12px}#picklist .done::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:var(--w);background:var(--ln)}
+/* 点数の色: くすんだ赤→杏→麦わら→黄緑→緑。色相で分け、彩度は抑える */
+#picklist .done{--tint:light-dark(#edf0f2,#223140);--ln:light-dark(#8b9cab,#74889a)}
+#picklist .s0,.s0{--tint:light-dark(#e3b3ad,#613437);--ln:light-dark(#a8605a,#d48e87)}
+#picklist .s1,.s1{--tint:light-dark(#f0cba6,#65411f);--ln:light-dark(#c17a42,#e0a26b)}
+#picklist .s2,.s2{--tint:light-dark(#f0e2a2,#5c4f1f);--ln:light-dark(#b8962f,#dfc56d)}
+#picklist .s3,.s3{--tint:light-dark(#d3dfa3,#465628);--ln:light-dark(#869a3b,#b6c96e)}
+#picklist .s4,.s4{--tint:light-dark(#93c4a1,#1f5c42);--ln:light-dark(#3b8160,#7ac69d)}
+#picklist .pref{position:relative;overflow:hidden;box-shadow:none;background:light-dark(#dbe7ef,#1f3344);justify-content:flex-start;gap:6px;padding:8px 8px 12px;min-height:64px}.pref .nm{font-size:14.5px;white-space:nowrap}.pref .best b{font-size:22px}.pref svg{flex:none;width:38px;height:38px}.pref path{fill:light-dark(#fff,#45596b);stroke:light-dark(#93a9ba,#7f95a8);stroke-width:.8;stroke-linejoin:round}
+#picklist .pref[class*=" s"]{background:var(--tint)}.pref[class*=" s"] path{fill:var(--ln);stroke:none}.pref .best{margin-left:auto}#picklist .pref small{color:light-dark(#33465a,#d3dde5)}
+.stack{position:absolute;inset:auto 0 0;height:6px;display:flex;gap:1px;background:light-dark(#ffffffa6,#0005)}.stack i{background:var(--ln)}
+#scale{display:flex;font-size:12px;line-height:1.3;font-weight:700}#scale span:first-child{border-radius:6px 0 0 6px}#scale span:last-child{border-radius:0 6px 6px 0}#scale span{flex:1;max-width:110px;text-align:center;background:var(--tint);padding:5px 2px;white-space:nowrap}
+#picklist .done small{color:light-dark(#33465a,#d3dde5)}.best{flex:none;text-align:end;font-size:13px;line-height:1}.best small{display:block}.best b{font:800 26px/1.1 Overpass,"M PLUS 1p",sans-serif}
+#card{position:fixed;top:10px;left:10px;max-width:calc(100% - 118px);display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 14px 8px 8px;box-shadow:0 2px 10px #0004;pointer-events:none}
+#card b{display:block;font-size:20px;line-height:1.2;font-weight:800}#sign{flex:none}#card small{font-size:13px;font-weight:700;display:block;margin-left:-.5em}#qs{font-size:13px;color:var(--dim);line-height:1.3;display:block}#sign svg{display:block;height:52px;width:auto}
+#inset{position:fixed;top:10px;right:10px;width:88px;height:88px;border-radius:10px;box-shadow:0 2px 10px #0004;pointer-events:none;background:#cfe2f0}
+#tools{position:fixed;right:10px;top:108px;display:grid;gap:6px}#tools button{background:var(--bg);box-shadow:0 1px 6px #0004;font-size:14px;width:58px;padding:4px}#tools [aria-pressed=true]{background:var(--blue);color:#fff}
+#tip,#toast{position:fixed;left:50%;transform:translateX(-50%);background:#10233de6;color:#fff;border-radius:22px;padding:8px 18px;font-size:14px;font-weight:700;pointer-events:none;width:max-content;max-width:calc(100% - 32px);text-align:center}
+#tip{bottom:112px}#toast{top:45%}
+#bar{position:fixed;inset:auto 0 0;display:flex;gap:6px;padding:10px;background:var(--bg)}#bar button{padding:8px 10px;font-size:15px}#bar .go{flex:1}
+#credit{position:fixed;left:6px;bottom:70px;font-size:11px;line-height:1.3;color:#10233d;background:#ffffffc9;padding:1px 6px;border-radius:3px;pointer-events:none;max-width:calc(100% - 12px)}
+body[data-screen=home] #credit{top:4px;bottom:auto}
+#result{position:fixed;inset:auto 0 0;background:var(--bg);border-top:6px solid var(--blue);padding:12px 16px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+#score{font-weight:800}#score b{font:800 72px/1 Overpass,"M PLUS 1p",sans-serif;letter-spacing:-.03em}#word{font-size:20px;line-height:1.3;font-weight:800}#detail{font-size:14px;line-height:1.5}#result .row{grid-column:1/-1}#result .row .sub{flex:1 1 auto;font-size:14px;padding:8px}
+.key{font-size:13px;color:var(--dim)}.key i{display:inline-block;width:22px;height:5px;border-radius:3px;margin:0 5px 3px 0}.key .real,.key .alt,.key .sea{margin-left:12px}.key span{white-space:nowrap}.alt{background:#6f9fd8}.real.hwy{background:#067a45!important}.sea{background:repeating-linear-gradient(90deg,#2a8fd6 0 4px,#0000 4px 9px)}.mine{background:var(--red)}.real{background:#0b4ea2;box-shadow:0 0 0 1px #fff}.real.rail{background:repeating-linear-gradient(90deg,#10233d 0 5px,#fff 5px 9px);box-shadow:0 0 0 1px #10233d}
+@media(min-width:860px){.panel{inset:0 auto 0 0;width:430px;max-height:none;border-top:0;border-right:6px solid var(--blue);padding:32px 28px;gap:12px}#pick{width:auto;right:0;border:0}
+#result{left:20px;right:auto;bottom:20px;width:440px;border-radius:0 0 12px 12px;box-shadow:0 4px 20px #0005}#bar{left:50%;right:auto;bottom:16px;transform:translateX(-50%);width:560px;border-radius:12px;box-shadow:0 2px 12px #0004}#credit{bottom:4px;left:auto;right:6px}body[data-screen=home] #credit{top:auto;bottom:4px}}
+.act{position:sticky;bottom:-22px;background:var(--bg);padding:10px 0 14px;z-index:1}
+@media(max-height:560px){#sign svg{height:36px}.panel{max-height:74%}}
