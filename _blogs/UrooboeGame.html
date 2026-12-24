@@ -1,0 +1,23 @@
+---
+title: うろおぼえ路線帳
+date: "2026-12-25 00:00:00"
+update: "2026-12-25 00:00:00"
+category: "Blog"
+hero: /blogs/images/urooboe/hero.svg
+tags: ["JavaScript"]
+layout: blog
+excerpt: '<span style="color: #42b983;">[遊べます！] </span>国道・高速道路・鉄道を記憶だけで描くゲーム'
+---
+
+<p>白地図や航空写真の上に、国道・高速道路・鉄道を記憶で一筆書きするゲームです。本物の路線とのずれから、100点満点で採点します。</p>
+<p>大きな画面で遊びたいときは、<a href="{{ '/blogs/urooboe/' | relative_url }}" target="_blank"><b>全画面で開く</b></a>をお使いください。</p>
+
+<style>
+  #urooboe {
+    display: block; width: calc(100% - 2 * var(--content-x)); height: min(80vh, 760px); min-height: 520px;
+    margin: 16px var(--content-x); border: 1px solid var(--border); border-radius: var(--radius);
+  }
+</style>
+
+<!-- ゲーム本体は blogs/urooboe/ にある単独のページ -->
+<iframe id="urooboe" src="{{ '/blogs/urooboe/' | relative_url }}" title="うろおぼえ路線帳"></iframe>

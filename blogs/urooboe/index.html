@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>うろおぼえ路線帳</title>
+<meta name="claude:search" content="日本の国道・高速道路・鉄道を記憶だけで描くブラウザゲーム。白地図か航空写真の上に、路線を一筆書きし、本物とのずれから100点満点で採点する。県別と全線の出題がある。地図クイズ、路線お絵描き、道路ゲーム。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;800&family=Overpass:wght@800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="home">
+<canvas id="map" aria-label="地図。ドラッグで線を描きます"></canvas>
+<p id="credit"></p>
+
+<main id="home" class="panel">
+  <h1>うろおぼえ路線帳</h1>
+  <p class="lead">白地図や航空写真に、国道・高速道路・鉄道を記憶で一筆書き。本物とのずれで100点満点の採点をします。</p>
+  <button id="linked" class="go" hidden></button>
+  <fieldset id="f-map"><legend>地図</legend></fieldset>
+  <fieldset id="f-kind"><legend>描く路線（いくつでも）</legend></fieldset>
+  <fieldset id="f-range"><legend>範囲</legend></fieldset>
+  <fieldset id="f-hint"><legend>ヒント</legend></fieldset>
+  <div class="row act"><button id="random" class="go">おまかせで出題</button><button id="choose" class="sub">えらぶ</button></div>
+  <p id="count" class="note"></p>
+  <p id="stats" class="note"></p>
+  <details><summary>データの出典</summary>
+    <p>国道: 「国土数値情報（緊急輸送道路データ）」（国土交通省）を加工して作成。2020年度版で、非商用に限り利用できます。指定区間をつなぎ、足りない所は国土地理院「地理院地図Vector（仮称）提供実験」のベクトルタイルで補って1本の線にしています。旧道とバイパスが並走する所はバイパス側を本物とし、旧道を描いても採点します。起点と終点は国土交通省「道路データブック2026」の市区町村、海上区間はWikipedia「海上国道」の一覧によるもので、位置はおおよそです。他の国道と重複する区間は推定です。実際と異なる部分や、出題できない国道があります。</p>
+    <p>高速道路: 「国土数値情報（高速道路時系列データ 2024年度）」（国土交通省）を加工して作成。2024年度の時点で開通している区間に、その後の開通区間の一部を国土地理院「地理院地図Vector（仮称）提供実験」のベクトルタイルで補っています。途中が未開通の道は、続いている区間ごとに分けています。</p>
+    <p>鉄道・県境・湖沼: 「国土数値情報（鉄道データ・行政区域データ・湖沼データ）」（国土交通省）を加工して作成。</p>
+    <p>川: 「国土数値情報（河川データ）」（国土交通省）を加工して作成。2006〜2009年度版で、非商用に限り利用できます。主な川だけを、幅を簡略にした線で描いています。</p>
+    <p>航空写真: 国土地理院「地理院タイル（全国最新写真）」を加工して作成。広い範囲を表示するときは衛星画像になります。データソース: Landsat8画像（GSI,TSIC,GEO Grid/AIST）、Landsat8画像（courtesy of the U.S. Geological Survey）、海底地形（GEBCO）。最も広い縮尺: Images on 世界衛星モザイク画像 obtained from site https://lpdaac.usgs.gov/data_access maintained by the NASA Land Processes Distributed Active Archive Center (LP DAAC), USGS/Earth Resources Observation and Science (EROS) Center, Sioux Falls, South Dakota.</p>
+  </details>
+</main>
+
+<section id="pick" class="panel" hidden>
+  <div class="row head"><button id="pickback" class="sub">もどる</button><h2 id="picktitle"></h2><span id="pickdone" class="note"></span></div>
+  <p id="scale" hidden aria-label="色と点数の対応"></p>
+  <div id="picklist"></div>
+</section>
+
+<header id="card" hidden><span id="sign"></span><div><b id="qn"></b><span id="qs"></span></div></header>
+<canvas id="inset" width="176" height="176" hidden aria-hidden="true"></canvas>
+<div id="tools" hidden>
+  <button id="zin" aria-label="拡大">＋</button><button id="zout" aria-label="縮小">−</button><button id="zfit">全体</button>
+  <button id="tmap"></button><button id="tname">地名</button>
+</div>
+<p id="tip" hidden></p>
+<footer id="bar" hidden><button id="quit" class="sub">やめる</button><button id="undo" class="sub">ひとつ戻す</button><button id="clear" class="sub">かきなおす</button><button id="done" class="go">これで決定</button></footer>
+
+<section id="result" hidden aria-live="polite">
+  <p id="score"><b></b>点</p>
+  <div><h2 id="word"></h2><p id="detail"></p><p class="key"><i class="mine"></i>あなたの線<i class="real"></i>本物<span id="k-alt"><i class="alt"></i>旧道など</span><span id="k-sea"><i class="sea"></i>海上区間</span></p></div>
+  <div class="row"><button id="next" class="go">次の問題</button><button id="again" class="sub">もう一回描く</button><button id="tolist" class="sub">一覧へもどる</button><button id="home2" class="sub">タイトルへ</button></div>
+</section>
+<p id="toast" role="status" hidden></p>
+<script src="config.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
