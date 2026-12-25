@@ -33,14 +33,21 @@ const formal = n => `（${n.replace(/\(.*\)$/, '')}）`;
 const full = (id, n) => alias[id] ? alias[id] + formal(n) : n;
 const kmu = y => 40075.017 / W / Math.cosh(Math.PI * (1 - 2 * y / W));
 
-/* ---- 航空写真 ---- */
-const SHEET = window.PHOTO === 'sheet'; let man = null; const imgs = new Map(); let busy = 0; const wait = [];
-if (SHEET) get('photo/manifest.json').then(m => { man = new Map(); for (const z in m) for (let i = 0; i < m[z].length; i += 2) man.set(`${z}/${m[z][i]}/${m[z][i + 1]}`, i / 2); draw(); }).catch(() => { });
+/* ---- 航空写真・標高図 ---- */
+const SHEET = window.PHOTO === 'sheet', mans = {}, imgs = new Map(), wait = []; let busy = 0;
+function manifest(d) { // 同梱画像の並び。使うときに読む
+  if (mans[d] === undefined) {
+    mans[d] = null; get(d + '/manifest.json').then(m => { const o = new Map(); for (const z in m) for (let i = 0; i < m[z].length; i += 2) o.set(`${z}/${m[z][i]}/${m[z][i + 1]}`, i / 2); o.z = Object.keys(m).map(Number).sort((a, b) => a - b); mans[d] = o; draw(); }).catch(() => { setTimeout(() => delete mans[d], 5000); });
+  }
+  return mans[d];
+}
+const big = u => u.endsWith('.webp');
 function img(u) {
   let o = imgs.get(u);
   if (o) { imgs.delete(u); imgs.set(u, o); return o.ok ? o.i : null; }
   o = { ok: false, i: new Image() }; imgs.set(u, o); wait.push([u, o]); pump();
-  if (imgs.size > (SHEET ? 40 : 700)) for (const [k, v] of imgs) { if (v.ok) { imgs.delete(k); break; } }
+  let n = 0; for (const k of imgs.keys()) if (big(k) === big(u)) n++;
+  if (n > (big(u) ? 40 : 700)) for (const [k, v] of imgs) { if (v.ok && big(k) === big(u)) { imgs.delete(k); break; } }
   return null;
 }
 function pump() { // 同時接続は6本まで。新しい要求を優先
@@ -51,19 +58,19 @@ function pump() { // 同時接続は6本まで。新しい要求を優先
   }
   if (wait.length > 60) for (const [u] of wait.splice(0, wait.length - 60)) imgs.delete(u);
 }
-function photo(w, h, dpr) {
+function raster(w, h, dpr, dir) { // dir: photo | relief
   const { x, y, s } = view, L = x - w / 2 / s, T = y - h / 2 / s, R = x + w / 2 / s, B = y + h / 2 / s, zf = Math.log2(s * W / 256 * Math.min(dpr, 2));
-  cx.fillStyle = '#0a1c3a'; cx.fillRect(0, 0, w, h);
+  cx.fillStyle = dir === 'photo' ? '#0a1c3a' : '#c4ddee'; cx.fillRect(0, 0, w, h);
   const put = (im, sx, sy, sw, ux, uy, us) => cx.drawImage(im, sx + .5, sy + .5, sw - 1, sw - 1, (ux - L) * s, (uy - T) * s, us * s + .6, us * s + .6);
-  if (SHEET) {
-    if (!man) return;
-    const zs = [9, 11, 12, 14], top = zs.find(z => z >= zf - .4) || 14;
-    for (const z of zs) { // 粗い順に重ねる
+  if (SHEET || dir !== 'photo') {
+    const man = manifest(dir); if (!man) return;
+    const m = dir === 'relief' ? 8 : 0, c = 256 + 2 * m, top = man.z.find(z => z >= zf - .4) || man.z.at(-1);
+    for (const z of man.z) { // 粗い順に重ねる
       if (z > top) break;
       const t = W / 2 ** z;
       for (let X = Math.floor(L / t); X * t < R; X++) for (let Y = Math.floor(T / t); Y * t < B; Y++) {
         const i = man.get(`${z}/${X}/${Y}`); if (i === undefined) continue;
-        const im = img(`photo/${z}-${i >> 6}.webp`); if (im) put(im, (i & 7) * 256, (i >> 3 & 7) * 256, 256, X * t, Y * t, t);
+        const im = img(`${dir}/${z}-${i >> 6}.webp`); if (im) put(im, (i & 7) * c + m, (i >> 3 & 7) * c + m, 256, X * t, Y * t, t);
       }
     }
   } else {
@@ -96,8 +103,8 @@ function shape(l, w, h, dpr, fill, stroke, t) {
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 function rivers(m, w, h, dpr) { // 主要な川は太め、ほかは拡大したときだけ
-  const z = Math.max(0, Math.log2(view.s / .003)), [a, b] = m.R; if (!a) return;
-  if (b && view.s > .004) shape(b, w, h, dpr, null, '#a9cfe6', Math.min(2.2, .7 + z * .25)); shape(a, w, h, dpr, null, '#9cc7e2', Math.min(5, 1 + z * .5));
+  const z = Math.max(0, Math.log2(view.s / .003)), [a, b] = m.R, rl = set.map === 'relief'; if (!a) return;
+  if (b && view.s > .004) shape(b, w, h, dpr, null, rl ? '#7db0d4' : '#a9cfe6', Math.min(2.2, .7 + z * .25)); shape(a, w, h, dpr, null, rl ? '#68a3cd' : '#9cc7e2', Math.min(5, 1 + z * .5));
 }
 const FONT = '"M PLUS 1p","Hiragino Sans","Noto Sans JP",sans-serif';
 function plate(t, x, y, w, boxes) {
@@ -128,16 +135,16 @@ function around(w, h) { // 画面に入る県。引いた表示では細かす�
 }
 function nearby(w, h, dpr) {
   const ms = around(w, h); if (!ms.length) return;
-  const key = [w, h, dpr, view.x, view.y, view.s, pref, ms.map(m => m[0])].join(), c = near.c;
+  const rl = set.map === 'relief', line = names && !blind(), mode = rl + '' + (rl && line), key = [w, h, dpr, view.x, view.y, view.s, pref, mode, ms.map(m => m[0])].join(), c = near.c;
   const render = () => {
     c.width = cv.width; c.height = cv.height; const g = cx; cx = c.getContext('2d'); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    for (const [, m] of ms) { shape(m.L, w, h, dpr, mapd ? '#f1eee6' : '#fff'); rivers(m, w, h, dpr); cx.globalAlpha = Math.min(1, view.s / .006); shape(m.M, w, h, dpr, null, mapd ? '#cfcdc4' : '#c3cdd7', .8); cx.globalAlpha = 1; }
-    for (const [, m] of ms) shape(m.L, w, h, dpr, null, '#8fa0b3', 1);
-    cx = g; near.key = key; near.v = { ...view, w, h, pref };
+    for (const [, m] of ms) { if (!rl) shape(m.L, w, h, dpr, mapd ? '#f1eee6' : '#fff'); rivers(m, w, h, dpr); cx.globalAlpha = Math.min(1, view.s / .006); if (!rl || line) shape(m.M, w, h, dpr, null, rl ? '#5f718750' : mapd ? '#cfcdc4' : '#c3cdd7', .8); cx.globalAlpha = 1; }
+    for (const [, m] of ms) shape(m.L, w, h, dpr, null, rl ? '#5f7187' : '#8fa0b3', 1);
+    cx = g; near.key = key; near.v = { ...view, w, h, pref, mode };
   };
   clearTimeout(near.t);
   if (near.key !== key) {
-    const v = near.v; if (!v || v.w !== w || v.h !== h || v.pref !== pref) render();
+    const v = near.v; if (!v || v.w !== w || v.h !== h || v.pref !== pref || v.mode !== mode) render();
     else if (v.x === view.x && v.y === view.y && v.s === view.s) render();
     else near.t = setTimeout(() => { near.v = null; draw(); }, 90);
   }
@@ -147,12 +154,13 @@ const mine = () => { const a = strokes.flat(); return cur ? a.concat(cur) : a; }
 function paint() {
   const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(devicePixelRatio || 1, 3); if (!w || !h) return;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-  cx.setTransform(dpr, 0, 0, dpr, 0, 0); const ph = set.map === 'photo';
-  if (ph) photo(w, h, dpr); else { cx.fillStyle = '#c4ddee'; cx.fillRect(0, 0, w, h); }
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); const ph = set.map === 'photo', rl = set.map === 'relief';
+  if (ph || rl) raster(w, h, dpr, set.map); else { cx.fillStyle = '#c4ddee'; cx.fillRect(0, 0, w, h); }
   if (japan) {
-    if (ph) shape(japan.L, w, h, dpr, null, '#ffffff8c', 1); else shape(japan.L, w, h, dpr, mapd ? '#f1eee6' : '#fff', '#8fa0b3', .8);
+    if (ph) shape(japan.L, w, h, dpr, null, '#ffffff8c', 1); else if (rl) { if (screen === 'home' || view.s < .0025) shape(japan.L, w, h, dpr, null, '#5f7187', .8); } else shape(japan.L, w, h, dpr, mapd ? '#f1eee6' : '#fff', '#8fa0b3', .8);
     if (!ph && screen !== 'home') nearby(w, h, dpr);
-    if (mapd && !ph) { shape(mapd.L, w, h, dpr, '#fff', '#5f7187', 1.6); rivers(mapd, w, h, dpr); shape(mapd.M, w, h, dpr, null, '#b9c5d1', .9); shape(mapd.L, w, h, dpr, null, '#5f7187', 1.4); }
+    if (mapd && rl) { rivers(mapd, w, h, dpr); if (names && !blind()) shape(mapd.M, w, h, dpr, null, '#5f718766', .9); shape(mapd.L, w, h, dpr, null, '#ffffffb0', 4); shape(mapd.L, w, h, dpr, null, '#33475f', 1.7); }
+    if (mapd && !ph && !rl) { shape(mapd.L, w, h, dpr, '#fff', '#5f7187', 1.6); rivers(mapd, w, h, dpr); shape(mapd.M, w, h, dpr, null, '#b9c5d1', .9); shape(mapd.L, w, h, dpr, null, '#5f7187', 1.4); }
     if (mapd && ph && names && !blind()) shape(mapd.M, w, h, dpr, null, '#ffffff50', .8);
     if (!ph) shape(japan.K, w, h, dpr, '#9cc7e2');
   }
@@ -166,7 +174,7 @@ function paint() {
       const [x, y] = scr([X, Y], w, h); if (x < 0 || y < 0 || x > w || y > h) continue;
       const tw = n.length * f / 2 + 3, b = [x - tw, y - f * .7, x + tw, y + f * .7];
       if (used.some(u => b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1])) continue; used.push(b);
-      cx.font = `${k === 1 ? 800 : 700} ${f}px ${FONT}`; cx.lineWidth = 3; cx.strokeStyle = ph ? '#0a1c3acc' : '#fff'; cx.strokeText(n, x, y); cx.fillStyle = ph ? '#fff' : '#66778b'; cx.fillText(n, x, y);
+      cx.font = `${k === 1 ? 800 : 700} ${f}px ${FONT}`; cx.lineWidth = 3; cx.strokeStyle = ph ? '#0a1c3acc' : '#fff'; cx.strokeText(n, x, y); cx.fillStyle = ph ? '#fff' : rl ? '#43556b' : '#66778b'; cx.fillText(n, x, y);
     }
   }
   if (demo) { real(demo, w, h, 1); line(demo.wob, w, h, [['#fff', 8], ['#d2503c', 5]]); }
@@ -246,9 +254,10 @@ function show(s) {
   const play = s === 'draw' || s === 'result'; $('card').hidden = $('tools').hidden = !play; $('inset').hidden = !play || !pref; $('tip').hidden = s !== 'draw';
   $('credit').hidden = s === 'pick'; $('credit').style.bottom = s === 'result' && !wide() ? $('result').offsetHeight + 4 + 'px' : ''; credit(); draw();
 }
+const NEXT = { white: ['relief', '標高図'], relief: ['photo', '写真'], photo: ['white', '白地図'] };
 function credit() {
-  $('credit').textContent = (set.map === 'photo' ? '写真: 地理院タイル（全国最新写真）を加工。' : '') + '路線・県境: 国土数値情報（国土交通省）を加工して作成';
-  $('tmap').textContent = set.map === 'photo' ? '白地図' : '写真'; $('tname').hidden = blind(); $('tname').setAttribute('aria-pressed', names);
+  $('credit').textContent = { photo: '写真: 地理院タイル（全国最新写真）を加工。', relief: '標高: 地理院タイル（標高タイル）を加工。' }[set.map] || ''; $('credit').append('路線・県境: 国土数値情報（国土交通省）を加工して作成');
+  $('legend').hidden = set.map !== 'relief' || screen === 'home' || screen === 'pick'; $('tmap').textContent = NEXT[set.map][1]; $('tmap').setAttribute('aria-label', NEXT[set.map][1] + 'に切り替える'); $('tname').hidden = blind(); $('tname').setAttribute('aria-pressed', names);
 }
 function sign(k, n) {
   const m = n.match(/^国道(\d+)号$/);
@@ -282,7 +291,7 @@ async function start(id) {
     const [Q, M] = await Promise.all([get(`data/quiz-${pp(p)}.json`), loadMap(p)]); if (my !== token) return;
     const f = Q.find(x => x.id === id); if (!f) return home(); q = f; q.p ||= dec(q.g); if (q.a) q.ap ||= dec(q.a); pref = p; mapd = M;
   } catch { return toast('地図を読みこめませんでした。通信を確認してもう一度お試しください'); }
-  $('toast').hidden = true; demo = null; strokes = []; cur = null; res = null; names = set.map === 'white';
+  $('toast').hidden = true; demo = null; strokes = []; cur = null; res = null; names = set.map !== 'photo';
   $('sign').innerHTML = sign(q.k, q.n); $('qn').textContent = alias[id] || q.n; if (alias[id]) { const f = document.createElement('small'); f.textContent = formal(q.n); $('qn').append(f); } $('qs').textContent = p ? `${pname(p)}内${/^国道/.test(q.n) ? '' : '・' + q.s}` : q.s;
   $('tip').textContent = set.hint === 'none' ? (q.o ? '一周する路線です。場所も思い出して描く' : q.w ? '海上区間もつなげて、場所も思い出して描く' : '起点の場所から思い出して描く（拡大できます）') : q.w ? '海上区間もつなげて、ドラッグで描く' : q.o ? '一周する路線です。ドラッグで描く' : '起点から終点までドラッグで描く（2本指で拡大）';
   history.replaceState(null, '', '#' + id); show('draw'); buttons(); refit();
@@ -361,13 +370,13 @@ cv.addEventListener('wheel', e => { if (screen !== 'draw' && screen !== 'result'
 $('undo').onclick = () => { strokes.pop(); buttons(); draw(); }; $('clear').onclick = () => { strokes = []; buttons(); draw(); };
 $('done').onclick = finish; $('quit').onclick = () => fromList ? toList() : home(); $('home2').onclick = home; $('tolist').onclick = toList; $('next').onclick = $('random').onclick = () => random(); $('again').onclick = () => start(q.id);
 $('choose').onclick = () => pick(); $('zin').onclick = () => zoom(1.6); $('zout').onclick = () => zoom(1 / 1.6); $('zfit').onclick = refit;
-$('tmap').onclick = () => { set.map = set.map === 'photo' ? 'white' : 'photo'; $(`map-${set.map}`).checked = true; keep(); credit(); draw(); };
+$('tmap').onclick = () => { set.map = NEXT[set.map][0]; $(`map-${set.map}`).checked = true; keep(); credit(); draw(); };
 $('tname').onclick = () => { names = !names; credit(); draw(); };
 addEventListener('keydown', e => { if (screen !== 'draw') return; if (e.key === 'z' && (e.ctrlKey || e.metaKey)) $('undo').click(); });
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== q?.id) start(h); });
 new ResizeObserver(() => refit()).observe(cv);
 
-options('f-map', 'map', [['white', '白地図'], ['photo', '航空写真']]); options('f-kind', 'kind', KINDS, true);
+options('f-map', 'map', [['white', '白地図'], ['relief', '標高図'], ['photo', '航空写真']]); options('f-kind', 'kind', KINDS, true);
 options('f-range', 'range', [['pref', '県内の区間'], ['all', '県をまたぐ全線']]); options('f-hint', 'hint', [['none', 'ヒントなし'], ['no', '起点と終点だけ'], ['yes', '経由地も出す']]);
 credit(); $('random').disabled = $('choose').disabled = true;
 Promise.all([get('data/index.json'), get('data/japan.json'), get('data/alias.json').catch(() => ({}))]).then(async ([i, j, al]) => {

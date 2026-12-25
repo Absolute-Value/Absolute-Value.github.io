@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>うろおぼえ路線帳</title>
-<meta name="claude:search" content="日本の国道・高速道路・鉄道を記憶だけで描くブラウザゲーム。白地図か航空写真の上に、路線を一筆書きし、本物とのずれから100点満点で採点する。県別と全線の出題がある。地図クイズ、路線お絵描き、道路ゲーム。">
+<meta name="claude:search" content="日本の国道・高速道路・鉄道を記憶だけで描くブラウザゲーム。白地図・標高図・航空写真の上に、路線を一筆書きし、本物とのずれから100点満点で採点する。県別と全線の出題がある。地図クイズ、路線お絵描き、道路ゲーム。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;800&family=Overpass:wght@800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -14,7 +14,7 @@
 
 <main id="home" class="panel">
   <h1>うろおぼえ路線帳</h1>
-  <p class="lead">白地図や航空写真に、国道・高速道路・鉄道を記憶で一筆書き。本物とのずれで100点満点の採点をします。</p>
+  <p class="lead">白地図・標高図・航空写真に、国道・高速道路・鉄道を記憶で一筆書き。本物とのずれで100点満点の採点をします。</p>
   <button id="linked" class="go" hidden></button>
   <fieldset id="f-map"><legend>地図</legend></fieldset>
   <fieldset id="f-kind"><legend>描く路線（いくつでも）</legend></fieldset>
@@ -28,6 +28,7 @@
     <p>高速道路: 「国土数値情報（高速道路時系列データ 2024年度）」（国土交通省）を加工して作成。2024年度の時点で開通している区間に、その後の開通区間の一部を国土地理院「地理院地図Vector（仮称）提供実験」のベクトルタイルで補っています。途中が未開通の道は、続いている区間ごとに分けています。</p>
     <p>鉄道・県境・湖沼: 「国土数値情報（鉄道データ・行政区域データ・湖沼データ）」（国土交通省）を加工して作成。</p>
     <p>川: 「国土数値情報（河川データ）」（国土交通省）を加工して作成。2006〜2009年度版で、非商用に限り利用できます。主な川だけを、幅を簡略にした線で描いています。</p>
+    <p>標高図: 国土地理院「地理院タイル（標高タイル）」を加工し、独自の配色と陰影を付けて作成。</p>
     <p>航空写真: 国土地理院「地理院タイル（全国最新写真）」を加工して作成。広い範囲を表示するときは衛星画像になります。データソース: Landsat8画像（GSI,TSIC,GEO Grid/AIST）、Landsat8画像（courtesy of the U.S. Geological Survey）、海底地形（GEBCO）。最も広い縮尺: Images on 世界衛星モザイク画像 obtained from site https://lpdaac.usgs.gov/data_access maintained by the NASA Land Processes Distributed Active Archive Center (LP DAAC), USGS/Earth Resources Observation and Science (EROS) Center, Sioux Falls, South Dakota.</p>
   </details>
 </main>
@@ -43,6 +44,7 @@
 <div id="tools" hidden>
   <button id="zin" aria-label="拡大">＋</button><button id="zout" aria-label="縮小">−</button><button id="zfit">全体</button>
   <button id="tmap"></button><button id="tname">地名</button>
+  <p id="legend" hidden><b>標高</b><i></i><span><u style="top:0">3000m</u><u style="top:42%">1000</u><u style="top:68%">300</u><u style="top:100%">0</u></span></p>
 </div>
 <p id="tip" hidden></p>
 <footer id="bar" hidden><button id="quit" class="sub">やめる</button><button id="undo" class="sub">ひとつ戻す</button><button id="clear" class="sub">かきなおす</button><button id="done" class="go">これで決定</button></footer>
